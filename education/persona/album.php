@@ -11,7 +11,8 @@
 <div class="pz">
 	<a class="pz_back" href="media.php"><i class="fal fa-arrow-left"></i> Кездесулер архиві</a>
 	<div class="pz_top"><span class="pz_k"><?=e(pz::d($m['date']))?> · <?=e(pz::KIND[$m['kind']] ?? '')?></span><h1 class="pz_h1"><?=e($m['title'])?></h1>
-		<?php if ($m['speaker']): ?><div class="pz_sub"><i class="fal fa-microphone"></i> <?=e($m['speaker'])?></div><?php endif ?></div>
+</div>
+	<?php if ($m['speaker'] || trim((string)$m['about']) !== ''): ?><div class="pz_card pz_about"><?=pz::speaker($m)?><?php if (trim((string)$m['about']) !== ''): ?><p class="pz_p"><?=nl2br(e($m['about']))?></p><?php endif ?></div><?php endif ?>
 	<?php if ($m['takeaway']): ?><blockquote class="pz_q"><?=e($m['takeaway'])?></blockquote><?php endif ?>
 	<?php foreach ($vids as $v): $yt = pz::yt($v['url']); $gid = gd::link_id($v['url']); $vu = pz::link_url($v['url']); ?>
 		<div class="pz_card pz_vid">

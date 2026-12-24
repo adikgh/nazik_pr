@@ -5,3 +5,4 @@
 !/assets/uploads/*/.gitkeep
 /logs/*
 !/logs/.htaccess
+assets/uploads/persona/sp/

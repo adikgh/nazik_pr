@@ -36,6 +36,7 @@
 			if (!isset($_SESSION['pz_flash'])) pz_flash($new ? 'Резидент қосылды. Енді жеке сілтемесін жіберіңіз' : 'Сақталды');
 			go('resident.php?id='.$id);
 		}
+		if ($a == 'pass_reset') { db::query("update user set password = null where id = '$id' and `right` is null"); pz_flash('Құпия сөз өшірілді. Сілтемені ашқанда резидент жаңа құпия сөз ойлап табады'); go('resident.php?id='.$id); }
 		if ($a == 'token') { db::query("update user set token = '".bin2hex(random_bytes(16))."' where id = '$id'"); pz_flash('Жаңа сілтеме жасалды, ескісі енді істемейді'); go('resident.php?id='.$id); }
 		if ($a == 'lock') { db::query("update user set locked = ".($u['locked'] ? 'null' : '1')." where id = '$id'"); pz_flash($u['locked'] ? 'Қайта ашылды' : 'Бұғатталды: кіре алмайды, каталогта көрінбейді'); go('resident.php?id='.$id); }
 		if ($a == 'del') {
@@ -55,7 +56,7 @@
 		$c = !$a['held'] ? '' : ($a['percent'] >= 70 ? 'g' : ($a['percent'] < 40 ? 'r' : ''));
 		$host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http').'://'.$_SERVER['HTTP_HOST'];
 		$link = $host.'/r/?t='.$u['token'];
-		$msg = 'Сәлеметсіз бе, '.$u['name'].'! Nazik Persona клубының жеке бетіңіз: '.$link.' Сілтемені басқа адамға жібермеңіз.';
+		$msg = 'Сәлеметсіз бе, '.$u['name'].'! Nazik Persona клубының жеке бетіңіз: '.$link.' Алғаш ашқанда өз құпия сөзіңізді ойлап табасыз. Сілтемені басқа адамға жібермеңіз.';
 		$wa = preg_replace('~\D~', '', $u['whatsapp'] ?: $u['phone']); if (strlen($wa) == 11 && $wa[0] == '8') $wa = '7'.substr($wa, 1);
 	}
 ?>
@@ -79,12 +80,15 @@
 
 		<div class="pa_card pa_link">
 			<h3>Жеке сілтеме</h3>
+			<?php $hasp = $u['password'] !== null && $u['password'] !== ''; ?>
+			<p class="pa_mut" style="margin:0"><?=($hasp ? '<span class="pa_badge g">құпия сөз қойылған</span> Сілтеме ашылғанда резиденттің құпия сөзін сұрайды' : '<span class="pa_badge">құпия сөз әлі жоқ</span> Сілтемені алғаш ашқанда резидент өз құпия сөзін ойлап табады')?></p>
 			<code><?=e($link)?></code>
 			<div class="pa_acts">
 				<button type="button" class="pa_btn" data-copy="<?=e($link)?>">Сілтемені көшіру</button>
 				<button type="button" class="pa_btn pa_btn_l" data-copy="<?=e($msg)?>">Хабарламаны көшіру</button>
 				<?php if ($wa): ?><a class="pa_btn pa_btn_l" target="_blank" rel="noopener" href="https://wa.me/<?=e($wa)?>?text=<?=rawurlencode($msg)?>"><i class="fab fa-whatsapp"></i> WhatsApp-та ашу</a><?php endif ?>
 				<form method="post" data-confirm="Жаңа сілтеме жасалса, ескісі істемей қалады. Жалғастырасыз ба?" data-yes="Жаңа сілтеме"><input type="hidden" name="a" value="token"><button class="pa_btn pa_btn_l">Жаңа сілтеме</button></form>
+				<?php if ($hasp): ?><form method="post" data-confirm="Құпия сөз өшірілсін бе? Резидент сілтемені ашқанда жаңасын ойлап табады" data-yes="Өшіру"><input type="hidden" name="a" value="pass_reset"><button class="pa_btn pa_btn_l">Құпия сөзді қайта қою</button></form><?php endif ?>
 			</div>
 		</div>
 	<?php endif ?>

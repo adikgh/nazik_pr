@@ -229,3 +229,10 @@ details.pa_card > summary { cursor: pointer; }
 .pa_who_l .pa_tagl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 16px; align-content: start; }
 .pa_who_l .pa_tagl label { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 0; padding: 0; font-size: 14px; color: var(--nz-ink); cursor: pointer; }
 .pa_seg label:focus-within { outline: none; box-shadow: 0 0 0 2px var(--nz-gold); }
+.pa_spk_f { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; padding: 16px; border: 1px solid var(--nz-line); border-radius: 14px; background: var(--nz-surf2); }
+.pa_spk_ph { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--nz-line); color: var(--nz-muted); font-size: 28px; }
+.pa_spk_ph img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.pa_spk_in { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+.pa_spk_in label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--nz-muted); }
+.pa_spk_in label.ck { flex-direction: row; align-items: center; color: var(--nz-ink); }
+@media (max-width: 640px) { .pa_spk_f { grid-template-columns: 1fr; justify-items: start; } .pa_spk_in { width: 100%; grid-template-columns: 1fr; } }

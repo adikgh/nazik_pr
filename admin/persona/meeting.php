@@ -11,7 +11,14 @@
 			if (preg_match('~^\d{4}-\d{2}-\d{2}$~', $date) && trim(pz_in('title')) !== '') {
 				$kind = isset(pz::KIND[pz_in('kind')]) ? pz_in('kind') : 'speaker';
 				$code = preg_replace('~\D~', '', pz_in('code')); if (strlen($code) != 4) $code = $m['code'];
-				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."', points = ".(trim(pz_in('points')) === '' ? 'null' : max(0, min(1000, (int)pz_in('points'))))." where id = '$id'");
+				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."', speaker_role = '".db::esc(mb_substr(trim(pz_in('speaker_role')), 0, 255))."', about = '".db::esc(mb_substr(trim(pz_in('about')), 0, 3000))."', points = ".(trim(pz_in('points')) === '' ? 'null' : max(0, min(1000, (int)pz_in('points'))))." where id = '$id'");
+				if (!empty($_FILES['sp_img']['tmp_name'])) {
+					$dir = pz::upload_dir().'/sp'; if (!is_dir($dir)) @mkdir($dir, 0755, true);
+					$fn = pz::save_upload($_FILES['sp_img']['tmp_name'], $dir, 'sp'.$id, 800);
+					if ($fn) { if ($m['speaker_img'] && is_file($dir.'/'.$m['speaker_img'])) @unlink($dir.'/'.$m['speaker_img']); db::query("update pz_meeting set speaker_img = '".db::esc($fn)."' where id = '$id'"); }
+					else { pz_flash('Спикер фотосы сақталмады: JPG, PNG не WEBP, 12 МБ дейін'); go($back); }
+				}
+				if (!empty($_POST['sp_img_del']) && $m['speaker_img']) { @unlink(pz::upload_dir().'/sp/'.$m['speaker_img']); db::query("update pz_meeting set speaker_img = '' where id = '$id'"); }
 				pz_flash('Сақталды');
 			} else pz_flash('Күн мен тақырып міндетті');
 		}
@@ -84,7 +91,7 @@
 		<form method="post"><input type="hidden" name="a" value="newcode"><button class="pa_btn pa_btn_l">Жаңа код</button></form>
 	</div>
 
-	<form method="post" class="pa_card pa_form">
+	<form method="post" class="pa_card pa_form" enctype="multipart/form-data">
 		<input type="hidden" name="a" value="save">
 		<label>Күні<input type="date" name="date" required value="<?=e($m['date'])?>"></label>
 		<label>Уақыты<input type="time" name="time" value="<?=e($m['time'])?>"></label>
@@ -92,8 +99,19 @@
 		<label>Код<input name="code" maxlength="4" inputmode="numeric" value="<?=e($m['code'])?>"></label>
 		<label>Келгені үшін балл<input type="number" name="points" min="0" max="1000" value="<?=e($m['points'])?>" placeholder="<?=pz::pts_meet()?> (баптаудағы)"></label>
 		<label class="w">Тақырыбы<input name="title" required maxlength="255" value="<?=e($m['title'])?>"></label>
-		<label>Спикер<input name="speaker" maxlength="255" value="<?=e($m['speaker'])?>"></label>
 		<label>Орны<input name="place" maxlength="255" value="<?=e($m['place'])?>"></label>
+		<div class="w pa_spk_f">
+			<span class="pa_spk_ph">
+				<?php if (pz::sp_img($m)): ?><img src="<?=e(pz::sp_img($m))?>" alt=""><?php else: ?><i class="fal fa-user"></i><?php endif ?>
+			</span>
+			<div class="pa_spk_in">
+				<label>Спикер<input name="speaker" maxlength="255" value="<?=e($m['speaker'])?>" placeholder="Аты-жөні"></label>
+				<label>Спикер кім<input name="speaker_role" maxlength="255" value="<?=e($m['speaker_role'])?>" placeholder="Мысалы, Психолог · Алматы"></label>
+				<label class="pa_fl">Спикердің фотосы<input type="file" name="sp_img" accept="image/jpeg,image/png,image/webp"></label>
+				<?php if (pz::sp_img($m)): ?><label class="ck"><input type="checkbox" name="sp_img_del" value="1"> Фотоны алып тастау</label><?php endif ?>
+			</div>
+		</div>
+		<label class="w">Кездесу туралы (резиденттерге көрінеді)<textarea name="about" rows="3" placeholder="Не туралы, кімге пайдалы"><?=e($m['about'])?></textarea></label>
 		<label class="w">Кездесудің басты ойы (резиденттерге цитата ретінде көрінеді)<textarea name="takeaway" rows="3"><?=e($m['takeaway'])?></textarea></label>
 		<button class="pa_btn">Сақтау</button>
 	</form>

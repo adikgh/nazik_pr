@@ -113,8 +113,11 @@
 				db::query("create table if not exists pz_task_user (task_id int not null, user_id int not null, primary key (task_id, user_id)) engine=InnoDB default charset=utf8mb4");
 				db::query("create table if not exists pz_task_done (task_id int not null, user_id int not null, status varchar(4) not null default 'wait', note varchar(500) not null default '', at datetime default current_timestamp, ok_at datetime default null, primary key (task_id, user_id), key (user_id)) engine=InnoDB default charset=utf8mb4");
 			}
-			if (!self::n("select count(*) from information_schema.columns where table_schema = database() and table_name = 'pz_meeting' and column_name = 'points'"))
-				db::query("alter table pz_meeting add points int default null");
+			// pz_meeting жаңа бағандары: балл және спикер карточкасы (фото, кім екені, кездесу туралы)
+			$cols = array_column(self::rows("select column_name c from information_schema.columns where table_schema = database() and table_name = 'pz_meeting'"), 'c');
+			$cols = array_map('strtolower', $cols);
+			foreach (['points' => 'int default null', 'speaker_role' => "varchar(255) not null default ''", 'speaker_img' => "varchar(120) not null default ''", 'about' => 'text'] as $c => $def)
+				if (!in_array($c, $cols)) db::query("alter table pz_meeting add `$c` $def");
 			// Бұрынғы «мөр» сыйлықтары баллға көшеді: 10 мөр → 100 балл (бір рет)
 			if (!self::n("select count(*) from pz_setting where k = 'pts_mig'")) {
 				$r = self::row("select v from pz_setting where k = 'rewards'");
@@ -244,6 +247,15 @@
 				}
 			}
 			return move_uploaded_file($tmp, $path) ? $name : null;
+		}
+		public static function sp_img($m) { return !empty($m['speaker_img']) ? '/assets/uploads/persona/sp/'.rawurlencode($m['speaker_img']) : ''; }
+		// Спикер карточкасы (фото + аты + кім екені)
+		public static function speaker($m, $cls = '') {
+			if (trim((string)@$m['speaker']) === '') return '';
+			$img = self::sp_img($m);
+			$o = '<div class="pz_spk '.$cls.'">'.($img ? '<span class="pz_spk_i" style="background-image:url(\''.e($img).'\')"></span>' : '<span class="pz_spk_i pz_spk_n"><i class="fal fa-microphone"></i></span>');
+			$o .= '<span class="pz_spk_t"><small>Спикер</small><b>'.e($m['speaker']).'</b>'.(trim((string)@$m['speaker_role']) !== '' ? '<em>'.e($m['speaker_role']).'</em>' : '').'</span></div>';
+			return $o;
 		}
 		public static function upload_dir() { return dirname(__DIR__).'/assets/uploads/persona'; }
 	}

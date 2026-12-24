@@ -56,9 +56,10 @@
 				<span class="pz_tag"><?=e(pz::KIND[$next['kind']] ?? '')?> · <?=pz::when($next['date'])?></span>
 				<h2><?=e($next['title'])?></h2>
 				<div class="pz_sub">
-					<?php if ($next['speaker']): ?><i class="fal fa-microphone"></i> <?=e($next['speaker'])?><br><?php endif ?>
-					<i class="fal fa-clock"></i> <?=e($next['time'])?><?php if ($next['place']): ?> · <i class="fal fa-map-marker-alt"></i> <?=e($next['place'])?><?php endif ?>
+					<?php if ($next['time'] !== ''): ?><i class="fal fa-clock"></i> <?=e($next['time'])?><?php endif ?><?php if ($next['place']): ?><?=($next['time'] !== '' ? ' · ' : '')?><i class="fal fa-map-marker-alt"></i> <?=e($next['place'])?><?php endif ?>
 				</div>
+				<?=pz::speaker($next, 'pz_spk_s')?>
+				<?php if (trim((string)@$next['about']) !== ''): ?><p class="pz_p pz_next_ab"><?=nl2br(e($next['about']))?></p><?php endif ?>
 				<div class="pz_stack">
 					<span class="pz_avs"><?php foreach (array_slice($going, 0, 6) as $g) echo pz::av($g); ?></span>
 					<span><?=count($going) ? count($going).' резидент барады' : 'Бірінші болып белгіленіңіз'?></span>

@@ -212,3 +212,17 @@
 .pz_bn.on small { color: var(--nz-ok); }
 .pz_bn.on .pz_bn_h b { color: var(--nz-gold); }
 .pz_pts_how > * { white-space: nowrap; }
+
+/* Спикер карточкасы */
+.pz_spk { display: flex; align-items: center; gap: 14px; }
+.pz_spk_i { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--nz-surf2) center 20% / cover no-repeat; box-shadow: 0 0 0 1px var(--nz-line-s); display: grid; place-items: center; color: var(--nz-gold); font-size: 20px; }
+.pz_spk_t { min-width: 0; display: grid; gap: 2px; }
+.pz_spk_t small { font-size: 11px; color: var(--nz-muted); }
+.pz_spk_t b { font: 500 19px/1.2 var(--nz-serif); color: var(--nz-ink); }
+.pz_spk_t em { font-style: normal; font-size: 13px; color: var(--nz-gold); }
+.pz_spk_s { margin: 12px 0 4px; }
+.pz_spk_s .pz_spk_i { width: 48px; height: 48px; font-size: 16px; }
+.pz_about { display: grid; gap: 14px; }
+.pz_about .pz_p { margin: 0; padding-top: 14px; border-top: 1px solid var(--nz-line); }
+.pz_next_ab { margin: 4px 0 8px; color: var(--nz-muted); }
+.pz_archc_sp { background-position: center 25%; background-size: cover; filter: saturate(.9); }
