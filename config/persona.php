@@ -100,12 +100,66 @@
 		// Құрастырылған беттер үшін кестелер (бір рет жасалады, sql/005_pages.sql-пен бірдей)
 		public static function ensure() {
 			static $done = false; if ($done) return; $done = true;
-			if (!self::n("select count(*) from information_schema.tables where table_schema = database() and table_name = 'pz_video'"))
+			$has = function ($t) { return self::n("select count(*) from information_schema.tables where table_schema = database() and table_name = '$t'"); };
+			if (!$has('pz_video'))
 				db::query("create table if not exists pz_video (id int not null auto_increment primary key, meeting_id int not null, title varchar(120) not null default '', url varchar(500) not null, ins_dt datetime default current_timestamp, key (meeting_id)) engine=InnoDB default charset=utf8mb4");
-			if (self::n("select count(*) from information_schema.tables where table_schema = database() and table_name = 'pz_page_open'")) return;
-			db::query("create table if not exists pz_page (id int not null auto_increment primary key, title varchar(60) not null, icon varchar(40) not null default 'fa-file-alt', blocks mediumtext, ins_dt datetime default current_timestamp) engine=InnoDB default charset=utf8mb4");
-			db::query("create table if not exists pz_page_open (page_id int not null, bkey varchar(16) not null, user_id int not null, at datetime default current_timestamp, primary key (page_id, bkey, user_id)) engine=InnoDB default charset=utf8mb4");
+			if (!$has('pz_page_open')) {
+				db::query("create table if not exists pz_page (id int not null auto_increment primary key, title varchar(60) not null, icon varchar(40) not null default 'fa-file-alt', blocks mediumtext, ins_dt datetime default current_timestamp) engine=InnoDB default charset=utf8mb4");
+				db::query("create table if not exists pz_page_open (page_id int not null, bkey varchar(16) not null, user_id int not null, at datetime default current_timestamp, primary key (page_id, bkey, user_id)) engine=InnoDB default charset=utf8mb4");
+			}
+			// Балл жүйесі (sql/007_points.sql-пен бірдей)
+			if (!$has('pz_task_done')) {
+				db::query("create table if not exists pz_task (id int not null auto_increment primary key, title varchar(160) not null, descr text, points int not null default 10, target varchar(4) not null default 'all', deadline date default null, closed tinyint(1) not null default 0, ins_dt datetime default current_timestamp) engine=InnoDB default charset=utf8mb4");
+				db::query("create table if not exists pz_task_user (task_id int not null, user_id int not null, primary key (task_id, user_id)) engine=InnoDB default charset=utf8mb4");
+				db::query("create table if not exists pz_task_done (task_id int not null, user_id int not null, status varchar(4) not null default 'wait', note varchar(500) not null default '', at datetime default current_timestamp, ok_at datetime default null, primary key (task_id, user_id), key (user_id)) engine=InnoDB default charset=utf8mb4");
+			}
+			if (!self::n("select count(*) from information_schema.columns where table_schema = database() and table_name = 'pz_meeting' and column_name = 'points'"))
+				db::query("alter table pz_meeting add points int default null");
+			// Бұрынғы «мөр» сыйлықтары баллға көшеді: 10 мөр → 100 балл (бір рет)
+			if (!self::n("select count(*) from pz_setting where k = 'pts_mig'")) {
+				$r = self::row("select v from pz_setting where k = 'rewards'");
+				$rw = $r ? (json_decode((string)$r['v'], true) ?: []) : [];
+				foreach ($rw as &$x) $x['at'] = (int)$x['at'] * 10; unset($x);
+				if ($rw) self::save('rewards', json_encode($rw, JSON_UNESCAPED_UNICODE));
+				self::save('pts_mig', '1');
+			}
 		}
+
+		// Балл: кездесуге келгені үшін (кездесуде бөлек көрсетілмесе, баптаудағы сан) + расталған тапсырмалар
+		public static function pts_meet() { $s = self::set(); return isset($s['checkin_points']) ? max(0, (int)$s['checkin_points']) : 10; }
+		public static function points_log($uid) {
+			self::ensure(); $uid = (int)$uid; $d = self::pts_meet();
+			$a = self::rows("select 'meet' t, m.id, m.title, m.date d, coalesce(m.points, $d) p from pz_checkin c join pz_meeting m on m.id = c.meeting_id where c.user_id = '$uid'");
+			$b = self::rows("select 'task' t, k.id, k.title, date(coalesce(x.ok_at, x.at)) d, k.points p from pz_task_done x join pz_task k on k.id = x.task_id where x.user_id = '$uid' and x.status = 'ok'");
+			$all = array_merge($a, $b);
+			usort($all, function ($x, $y) { return strcmp($y['d'], $x['d']) ?: ($y['t'] === 'task') - ($x['t'] === 'task'); });
+			return $all;
+		}
+		public static function points($uid) { $n = 0; foreach (self::points_log($uid) as $r) $n += (int)$r['p']; return $n; }
+		public static function points_all() {
+			self::ensure(); $d = self::pts_meet(); $o = [];
+			foreach (self::rows("select c.user_id u, sum(coalesce(m.points, $d)) p from pz_checkin c join pz_meeting m on m.id = c.meeting_id group by c.user_id") as $r) $o[$r['u']] = (int)$r['p'];
+			foreach (self::rows("select x.user_id u, sum(k.points) p from pz_task_done x join pz_task k on k.id = x.task_id where x.status = 'ok' group by x.user_id") as $r) $o[$r['u']] = (int)@$o[$r['u']] + (int)$r['p'];
+			return $o;
+		}
+		// Келесі бонус: қанша балл және неше пайыз қалды
+		public static function bonus($pts) {
+			$rw = self::set()['rewards']; usort($rw, function ($a, $b) { return (int)$a['at'] - (int)$b['at']; });
+			foreach ($rw as $r) {
+				$at = (int)$r['at']; if ($at <= $pts) continue;
+				return ['title' => (string)$r['title'], 'at' => $at, 'left' => $at - $pts, 'pct' => (int)floor($pts / $at * 100), 'pct_left' => 100 - (int)floor($pts / $at * 100)];
+			}
+			return null;
+		}
+		// Резиденттің ашық тапсырмалары (барлығына немесе оған берілген)
+		public static function tasks_for($uid) {
+			self::ensure(); $uid = (int)$uid;
+			return self::rows("select k.*, x.status, x.note from pz_task k left join pz_task_done x on x.task_id = k.id and x.user_id = '$uid'
+				where (k.target = 'all' or exists (select 1 from pz_task_user tu where tu.task_id = k.id and tu.user_id = '$uid'))
+				and (k.closed = 0 or x.status = 'ok') order by (x.status = 'ok'), k.deadline is null, k.deadline, k.id desc");
+		}
+		public static function task_wait() { self::ensure(); return self::n("select count(*) from pz_task_done where status = 'wait'"); }
+
 		// Резидент мәзірі: кірістірілген бөлімдер + құрастырылған беттер. Ең көбі 5 көрінеді.
 		const BUILTIN = [
 			'home' => ['Кездесу', '/education/persona/', 'fa-calendar-star', 'pz_home'],
@@ -145,6 +199,19 @@
 		public static function safe_url($u) {
 			$u = trim((string)$u);
 			return preg_match('~^https?://~i', $u) ? $u : '';
+		}
+		// Телефон: базада 11 сан (8...), көрсетуде 8 7XX XXX XX XX
+		public static function phone($p) {
+			$p = preg_replace('~\D~', '', (string)$p);
+			if (strlen($p) == 11 && $p[0] == '7') $p = '8'.substr($p, 1);
+			if (strlen($p) == 10) $p = '8'.$p;
+			return $p;
+		}
+		public static function phone_view($p) {
+			$d = preg_replace('~\D~', '', (string)$p);
+			if (strlen($d) == 11 && $d[0] == '7') $d = '8'.substr($d, 1);
+			if (strlen($d) != 11) return (string)$p;
+			return $d[0].' '.substr($d, 1, 3).' '.substr($d, 4, 3).' '.substr($d, 7, 2).' '.substr($d, 9, 2);
 		}
 		public static function wa($n) {
 			$n = preg_replace('~\D~', '', (string)$n);

@@ -91,10 +91,13 @@
 			foreach ($parts as $i => &$p) {
 				if ($p === '') continue;
 				if ($p[0] === '<') {
-					if (preg_match('~^<(script|style|textarea)~i', $p)) continue;
-					$p = preg_replace_callback('~\s(placeholder|title|aria-label|data-confirm|data-yes|alt|data-title|data-txt)="([^"]*)"~u', function ($m) {
+					if (preg_match('~^<(script|style)~i', $p)) continue;
+					$attr = function ($tag) { return preg_replace_callback('~\s(placeholder|title|aria-label|data-confirm|data-yes|alt|data-title|data-txt)="([^"]*)"~u', function ($m) {
 						return ' '.$m[1].'="'.htmlspecialchars(self::t(html_entity_decode($m[2], ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8').'"';
-					}, $p);
+					}, $tag); };
+					// textarea: мазмұны өзгермейді, тек ашылатын тегтің атрибуттары аударылады
+					if (preg_match('~^(<textarea\b[^>]*>)(.*)$~is', $p, $tm)) { $p = $attr($tm[1]).$tm[2]; continue; }
+					$p = $attr($p);
 					continue;
 				}
 				$p = self::t($p);

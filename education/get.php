@@ -2,7 +2,7 @@
 
 	// sign in phone
 	if(isset($_GET['phone'])) {
-		$phone = strip_tags($_POST['phone']);
+		$phone = preg_replace('~\D~', '', (string)@$_POST['phone']); if (strlen($phone) == 11 && $phone[0] == '7') $phone = '8'.substr($phone, 1); if (strlen($phone) == 10) $phone = '8'.$phone;
 		$password = strip_tags($_POST['password']);
 		$user = db::query("SELECT * FROM user WHERE phone = '$phone'");
 		if (mysqli_num_rows($user)) {

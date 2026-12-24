@@ -18,7 +18,7 @@
 	<div class="acc_pop_bg" data-acc-close></div>
 	<form class="acc_pop_c" id="accPhoneForm" autocomplete="off">
 		<div class="acc_pop_h"><h5>Телефон номерім</h5><button type="button" class="acc_x" data-acc-close aria-label="Жабу"><i class="fal fa-times"></i></button></div>
-		<p class="acc_note">Қазіргі нөміріңіз: <b><?=e($user['phone'])?></b></p>
+		<p class="acc_note">Қазіргі нөміріңіз: <b class="nz_num"><?=e(pz::phone_view($user['phone']))?></b></p>
 		<label class="acc_f">Жаңа нөмір<input name="phone" type="tel" required placeholder="8 7__ ___ __ __"></label>
 		<label class="acc_f">Құпия сөзіңіз<input name="pass" type="password" required autocomplete="current-password"></label>
 		<button class="acc_btn" type="submit">Сақтау</button>

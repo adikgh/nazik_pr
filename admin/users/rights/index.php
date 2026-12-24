@@ -36,11 +36,11 @@
 	<div class="pa_tabs"><a href="/admin/users/">Резиденттер</a><a class="on" href="/admin/users/rights/">Кураторлар</a></div>
 	<?php if ($flash): ?><div class="pa_flash"><?=e($flash)?></div><?php endif ?>
 	<div class="pa_card">
-		<table class="pa_t">
+		<table class="pa_t pa_t_cur">
 			<tr><th>Куратор</th><th>Телефон</th><th></th></tr>
 			<?php foreach ($list as $u): ?>
-				<tr><td><div class="pa_u"><?=pz::av($u)?><b><?=pz::name($u)?></b></div></td><td><?=e($u['phone'])?></td>
-					<td class="r"><?php if ($u['id'] != $user_id): ?><form method="post" onsubmit="return confirm('Куратор құқығын алу керек пе?')"><input type="hidden" name="a" value="off"><input type="hidden" name="id" value="<?=(int)$u['id']?>"><button class="pa_del">Құқықты алу</button></form><?php else: ?><small>сіз</small><?php endif ?></td></tr>
+				<tr><td><div class="pa_u"><?=pz::av($u)?><b><?=pz::name($u)?></b></div></td><td class="pa_num"><?=e(pz::phone_view($u['phone']))?></td>
+					<td class="r"><?php if ($u['id'] != $user_id): ?><form method="post" data-confirm="Куратор құқығын алу керек пе?"><input type="hidden" name="a" value="off"><input type="hidden" name="id" value="<?=(int)$u['id']?>"><button class="pa_del">Құқықты алу</button></form><?php else: ?><small>сіз</small><?php endif ?></td></tr>
 			<?php endforeach ?>
 		</table>
 	</div>
@@ -48,7 +48,7 @@
 		<input type="hidden" name="a" value="add">
 		<h3 class="w">Жаңа куратор</h3>
 		<label>Аты<input name="name" required></label>
-		<label>Телефон<input name="phone" required placeholder="8 7__ ___ __ __"></label>
+		<label>Телефон<input name="phone" type="tel" inputmode="tel" required placeholder="8 7__ ___ __ __"></label>
 		<label>Құпия сөз (кемі 8 таңба)<input name="pass" type="password" minlength="8" required autocomplete="new-password"></label>
 		<button class="pa_btn">Қосу</button>
 	</form>

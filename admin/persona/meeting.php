@@ -11,12 +11,12 @@
 			if (preg_match('~^\d{4}-\d{2}-\d{2}$~', $date) && trim(pz_in('title')) !== '') {
 				$kind = isset(pz::KIND[pz_in('kind')]) ? pz_in('kind') : 'speaker';
 				$code = preg_replace('~\D~', '', pz_in('code')); if (strlen($code) != 4) $code = $m['code'];
-				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."' where id = '$id'");
+				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."', points = ".(trim(pz_in('points')) === '' ? 'null' : max(0, min(1000, (int)pz_in('points'))))." where id = '$id'");
 				pz_flash('Сақталды');
 			} else pz_flash('Күн мен тақырып міндетті');
 		}
 		if ($a == 'newcode') { db::query("update pz_meeting set code = '".pz::code()."' where id = '$id'"); pz_flash('Жаңа код жасалды'); }
-		// Қолмен белгілеу: мөр береді немесе алады
+		// Қолмен белгілеу: балл береді немесе алады
 		if ($a == 'att') {
 			$uid = (int)@$_POST['uid'];
 			if (pz::n("select count(*) from user where id = '$uid' and `right` is null")) {
@@ -90,6 +90,7 @@
 		<label>Уақыты<input type="time" name="time" value="<?=e($m['time'])?>"></label>
 		<label>Түрі<select name="kind"><?php foreach (pz::KIND as $k => $v): ?><option value="<?=$k?>" <?=($m['kind'] == $k ? 'selected' : '')?>><?=$v?></option><?php endforeach ?></select></label>
 		<label>Код<input name="code" maxlength="4" inputmode="numeric" value="<?=e($m['code'])?>"></label>
+		<label>Келгені үшін балл<input type="number" name="points" min="0" max="1000" value="<?=e($m['points'])?>" placeholder="<?=pz::pts_meet()?> (баптаудағы)"></label>
 		<label class="w">Тақырыбы<input name="title" required maxlength="255" value="<?=e($m['title'])?>"></label>
 		<label>Спикер<input name="speaker" maxlength="255" value="<?=e($m['speaker'])?>"></label>
 		<label>Орны<input name="place" maxlength="255" value="<?=e($m['place'])?>"></label>
@@ -99,7 +100,7 @@
 
 	<div class="pa_card" id="att">
 		<h3>Қатысу · <?=$came?> / <?=count($res)?></h3>
-		<p class="pa_mut">Код енгізе алмағандарды қолмен белгілеңіз: белгі мөр береді, алып тастау мөрді алады.</p>
+		<p class="pa_mut">Код енгізе алмағандарды қолмен белгілеңіз: белгі балл береді, алып тастау баллды алады.</p>
 		<div class="pa_att">
 			<?php foreach ($res as $r): ?>
 				<form method="post" class="pa_atti <?=($r['came'] ? 'on' : '')?>">
@@ -114,10 +115,15 @@
 		<h3>Фото · <?=count($ph)?></h3>
 		<form method="post" enctype="multipart/form-data" class="pa_up">
 			<input type="hidden" name="a" value="upload">
-			<input type="file" name="ph[]" accept="image/jpeg,image/png,image/webp" multiple required data-shrink="2000">
-			<button class="pa_btn">Жүктеу</button>
+			<label class="pa_drop">
+				<input type="file" name="ph[]" accept="image/jpeg,image/png,image/webp" multiple required data-shrink="2000" data-drop>
+				<i class="fal fa-images"></i>
+				<b>Фото таңдаңыз немесе осында сүйреп әкеліңіз</b>
+				<span>JPG, PNG, WEBP · 12 МБ дейін · бірнешеуін бірден</span>
+			</label>
+			<div class="pa_drop_pv" hidden></div>
+			<div class="pa_up_a"><button class="pa_btn">Жүктеу</button><span class="pa_mut">Фотодағы резиденттерді белгілесеңіз, олар «Менің суреттерім»-де көреді</span></div>
 		</form>
-		<p class="pa_mut">Бірнеше фото бірден таңдауға болады (JPG/PNG/WEBP, 12 МБ дейін). Фотодағы резиденттерді белгілесеңіз, олар «Менің суреттерім»-де көреді.</p>
 		<div class="pa_ph">
 			<?php foreach ($ph as $p): ?>
 				<div class="pa_phi" id="p<?=(int)$p['id']?>">
@@ -135,60 +141,84 @@
 
 	<div class="pa_card" id="vid">
 		<h3>Видео · <?=count($vids)?></h3>
-		<form method="post" class="pa_form pa_vid_f">
+		<?php $gon = gd::on(); ?>
+		<form method="post" class="pa_vform" id="vform" data-meeting="<?=$id?>" data-mode="<?=($gon ? 'file' : 'link')?>">
 			<input type="hidden" name="a" value="vid">
-			<label>Атауы<input name="title" maxlength="120" placeholder="Мысалы, Спикердің сөзі"></label>
-			<label>Сілтеме<input name="url" type="url" required placeholder="https://youtu.be/..."></label>
-			<button class="pa_btn">Видео қосу</button>
+			<?php if ($gon): ?>
+			<div class="pa_seg" role="radiogroup" aria-label="Видео қалай қосылады">
+				<button type="button" data-m="file" aria-pressed="true"><i class="fal fa-cloud-upload"></i> Файл жүктеу</button>
+				<button type="button" data-m="link" aria-pressed="false"><i class="fal fa-link"></i> Сілтеме қою</button>
+			</div>
+			<?php endif ?>
+			<label class="pa_fl">Атауы<input name="title" maxlength="120" placeholder="Мысалы, Спикердің сөзі"></label>
+			<?php if ($gon): ?>
+			<div class="pa_vm" data-for="file">
+				<label class="pa_drop">
+					<input type="file" accept="video/*" id="vupF" data-drop>
+					<i class="fal fa-video"></i>
+					<b>Видео файлды таңдаңыз немесе осында сүйреп әкеліңіз</b>
+					<span>Google Drive-қа түседі, резиденттің альбомында ойнайды</span>
+				</label>
+				<progress id="vupP" max="100" value="0" hidden></progress>
+			</div>
+			<?php endif ?>
+			<div class="pa_vm" data-for="link"<?=($gon ? ' hidden' : '')?>>
+				<label class="pa_fl">Сілтеме<input name="url" type="url" placeholder="https://youtu.be/..."></label>
+				<p class="pa_mut">YouTube видеосы альбомда бірден ойнайды, басқа сілтеме батырма болып шығады<?=($gon ? '' : '. Файлды тікелей жүктеу үшін «Баптаулар ▸ Google Drive» қосыңыз')?></p>
+			</div>
+			<div class="pa_up_a"><button class="pa_btn" id="vupB"><?=($gon ? 'Жүктеу' : 'Видео қосу')?></button><span class="pa_vup_m" id="vupM" role="status"></span></div>
 		</form>
-		<?php if (gd::on()): ?>
-		<div class="pa_vup" id="vup" data-meeting="<?=$id?>">
-			<label>Видео файлды Google Drive-қа жүктеу<input type="file" accept="video/*" id="vupF"></label>
-			<label>Атауы<input id="vupT" maxlength="120" placeholder="Мысалы, Спикердің сөзі"></label>
-			<button type="button" class="pa_btn" id="vupB">Жүктеу</button>
-			<progress id="vupP" max="100" value="0" hidden></progress>
-			<span class="pa_vup_m" id="vupM" role="status"></span>
-		</div>
 		<script>
 		(function () {
-			var box = document.getElementById('vup'), f = document.getElementById('vupF'), b = document.getElementById('vupB'), p = document.getElementById('vupP'), m = document.getElementById('vupM');
-			var T = window.nzt || function (s) { return s; };
+			var f = document.getElementById('vform'), T = window.nzt || function (s) { return s; };
+			var b = document.getElementById('vupB'), m = document.getElementById('vupM'), url = f.elements.url;
+			function mode(x) {
+				f.dataset.mode = x;
+				f.querySelectorAll('.pa_seg button').forEach(function (k) { k.setAttribute('aria-pressed', k.dataset.m === x ? 'true' : 'false'); });
+				f.querySelectorAll('.pa_vm').forEach(function (d) { d.hidden = d.dataset.for !== x; });
+				url.required = x === 'link'; b.textContent = T(x === 'link' ? 'Видео қосу' : 'Жүктеу'); m.textContent = '';
+			}
+			f.querySelectorAll('.pa_seg button').forEach(function (k) { k.addEventListener('click', function () { mode(k.dataset.m); }); });
+			mode(f.dataset.mode);
 			function post(u, d) { var fd = new FormData(); for (var k in d) fd.append(k, d[k]); return fetch(u, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }); }
-			b.addEventListener('click', function () {
-				var file = f.files[0]; if (!file) { m.textContent = T('Видео файлды таңдаңыз'); return; }
-				var mime = file.type || 'video/mp4', mid = box.dataset.meeting;
+			f.addEventListener('submit', function (e) {
+				if (f.dataset.mode !== 'file') return;
+				e.preventDefault();
+				var inp = document.getElementById('vupF'), p = document.getElementById('vupP'), file = inp.files[0];
+				if (!file) { m.textContent = T('Видео файлды таңдаңыз'); return; }
+				var mime = file.type || 'video/mp4', mid = f.dataset.meeting;
 				b.disabled = true; m.textContent = T('Дайындалып жатыр...');
 				post('drive.php?vsession', { meeting: mid, name: file.name, mime: mime, size: file.size }).then(function (j) {
 					if (!j.ok) throw new Error(j.msg || 'Қате');
 					return new Promise(function (ok, no) {
 						var x = new XMLHttpRequest(); x.open('PUT', j.url); x.setRequestHeader('Content-Type', mime);
 						p.hidden = false;
-						x.upload.onprogress = function (e) { if (e.lengthComputable) { p.value = Math.round(e.loaded / e.total * 100); m.textContent = T('Жүктеліп жатыр') + ': ' + p.value + '%'; } };
-						x.onload = function () { if (x.status == 200 || x.status == 201) { try { ok(JSON.parse(x.responseText).id); } catch (e) { no(new Error('Drive')); } } else no(new Error('Drive ' + x.status)); };
+						x.upload.onprogress = function (ev) { if (ev.lengthComputable) { p.value = Math.round(ev.loaded / ev.total * 100); m.textContent = T('Жүктеліп жатыр') + ': ' + p.value + '%'; } };
+						x.onload = function () { if (x.status == 200 || x.status == 201) { try { ok(JSON.parse(x.responseText).id); } catch (er) { no(new Error('Drive')); } } else no(new Error('Drive ' + x.status)); };
 						x.onerror = function () { no(new Error(T('Байланыс қатесі. Қайта көріңіз'))); };
 						x.send(file);
 					});
 				}).then(function (id) {
 					m.textContent = T('Тексеріліп жатыр...');
-					return post('drive.php?vdone', { meeting: mid, id: id, title: document.getElementById('vupT').value });
+					return post('drive.php?vdone', { meeting: mid, id: id, title: f.elements.title.value });
 				}).then(function (j) {
 					if (!j.ok) throw new Error(j.msg || 'Қате');
 					location.hash = 'vid'; location.reload();
-				}).catch(function (e) { m.textContent = e.message; b.disabled = false; });
+				}).catch(function (er) { m.textContent = er.message; b.disabled = false; });
 			});
 		})();
 		</script>
-		<?php endif ?>
-		<p class="pa_mut"><?=(gd::on() ? 'Видео файл Google Drive-тағы «Nazik Persona / Видео» папкасына түседі және резиденттің альбомында ойнайды. Ол «сілтемесі бар адам көре алады» болып ашылады. YouTube не басқа сілтемені жоғарыдағы өріске қоюға да болады.' : 'Видеоны YouTube-қа «Сілтеме арқылы қолжетімді» (unlisted) етіп жүктеп, сілтемесін осында қойыңыз. YouTube видеосы резиденттің бетінде бірден ойнайды, басқа сілтеме (Google Drive, Instagram) батырма болып шығады. Видео файлды тікелей жүктеу үшін «Баптаулар ▸ Google Drive» қосыңыз.')?></p>
+		<?php if ($vids): ?><div class="pa_vlist"><?php endif ?>
 		<?php foreach ($vids as $v): ?>
-			<div class="pa_row_a"><div><b><?=e($v['title'] !== '' ? $v['title'] : 'Видео')?></b><small><?=e($v['url'])?></small></div>
+			<div class="pa_row_a"><i class="fal <?=(gd::link_id($v['url']) ? 'fa-video' : 'fa-link')?> pa_vic"></i><div><b><?=e($v['title'] !== '' ? $v['title'] : 'Видео')?></b><small><?=e($v['url'])?></small></div>
 				<form method="post" data-confirm="Бұл видео өшірілсін бе?"><input type="hidden" name="a" value="delvid"><input type="hidden" name="vid" value="<?=(int)$v['id']?>"><button class="pa_del">Өшіру</button></form></div>
 		<?php endforeach ?>
+		<?php if ($vids): ?></div><?php endif ?>
 	</div>
 
 	<div class="pa_card pa_danger">
-		<span>Кездесуді толық өшіру: мөрлері, фото мен видеолары да өшеді</span>
-		<form method="post" data-confirm="Кездесу толық өшірілсін бе? Мөрлер мен фотолар да өшеді, мұны қайтару мүмкін емес." data-yes="Өшіру"><input type="hidden" name="a" value="del"><button class="pa_btn pa_btn_r">Кездесуді өшіру</button></form>
+		<span>Кездесуді толық өшіру: келгендер баллы, фото мен видеолары да өшеді</span>
+		<form method="post" data-confirm="Кездесу толық өшірілсін бе? Келгендер баллы мен фотолар да өшеді, мұны қайтару мүмкін емес." data-yes="Өшіру"><input type="hidden" name="a" value="del"><button class="pa_btn pa_btn_r">Кездесуді өшіру</button></form>
 	</div>
 </div>
 <?php include "../block/footer.php"; ?>

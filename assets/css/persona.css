@@ -161,3 +161,54 @@
 .pz_vid .pz_k { display: block; margin: 2px 4px 10px; }
 .pz_vid_f { position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
 .pz_vid_f iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Паспорт: балл, бонус, тапсырмалар */
+.pz_pts { display: grid; gap: 20px; padding-top: 24px; }
+.pz_pts .pz_ringc { margin: 0; }
+.pz_pts .pz_ring { width: 164px; height: 164px; }
+.pz_pts .pz_ringt b { font-family: var(--nz-serif); font-size: 52px; }
+.pz_pts .pz_ringt span { display: block; margin-top: 4px; font-size: 13px; letter-spacing: .02em; }
+.pz_pts_nx { padding-top: 16px; border-top: 1px solid var(--nz-line); }
+.pz_pts_nx .pz_k { margin-bottom: 4px; }
+.pz_pts_t { display: block; font: 500 17px/1.35 var(--nz-sans); color: var(--nz-ink); }
+.pz_pts_nx .pz_bar { margin-top: 12px; }
+.pz_pts_l { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font-size: 13px; color: var(--nz-muted); font-variant-numeric: tabular-nums; }
+.pz_pts_l span:last-child { color: var(--nz-gold); font-weight: 500; }
+.pz_pts_all { margin: 0; padding-top: 16px; border-top: 1px solid var(--nz-line); text-align: center; color: var(--nz-gold); font-weight: 500; }
+.pz_pts_how { display: flex; flex-wrap: wrap; gap: 8px; }
+.pz_pts_how > * { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 12px; background: var(--nz-surf2); color: var(--nz-muted); font-size: 13px; text-decoration: none; }
+.pz_pts_how a { color: var(--nz-ink); }
+.pz_pts_how i { color: var(--nz-gold); }
+
+.pz_task { padding: 16px 0; border-top: 1px solid var(--nz-line); display: grid; gap: 8px; }
+.pz_task:first-of-type { border-top: 0; padding-top: 4px; }
+.pz_task_h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pz_task_h b { font: 500 16px/1.35 var(--nz-sans); color: var(--nz-ink); }
+.pz_task_p { flex: none; padding: 4px 10px; border-radius: 10px; background: var(--nz-gold-a); color: var(--nz-gold); font: 600 13px var(--nz-sans); font-variant-numeric: tabular-nums; }
+.pz_task .pz_p { margin: 0; }
+.pz_task_d { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--nz-muted); }
+.pz_task_d.late { color: var(--nz-bad); }
+.pz_task_a { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.pz_task_a .pz_link { margin: 0; background: none; border: 0; padding: 0; cursor: pointer; font: 500 13px var(--nz-sans); }
+.pz_task_a .pz_chip { display: inline-flex; align-items: center; gap: 8px; }
+.pz_task_f[hidden] { display: none; }
+.pz_task_f textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--nz-line-s); background: var(--nz-surf); color: var(--nz-ink); font: 14px var(--nz-sans); resize: vertical; }
+.pz_task_no { margin: 0; font-size: 13px; color: var(--nz-bad); }
+.pz_more { margin-top: 8px; }
+.pz_more > summary { cursor: pointer; list-style: none; padding: 12px 0 4px; font-size: 13px; font-weight: 500; color: var(--nz-gold); }
+.pz_more > summary::-webkit-details-marker { display: none; }
+.pz_hist { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--nz-line); font-size: 14px; }
+.pz_hist > i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--nz-surf2); color: var(--nz-gold); font-size: 13px; }
+.pz_hist > span { flex: 1; min-width: 0; color: var(--nz-ink); }
+.pz_hist small { display: block; font-size: 12px; color: var(--nz-muted); margin-top: 2px; }
+.pz_hist > b { flex: none; color: var(--nz-gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pz_k + .pz_hist { border-top: 0; }
+.pz_bn { padding: 14px 0; border-top: 1px solid var(--nz-line); }
+.pz_k + .pz_bn { border-top: 0; padding-top: 4px; }
+.pz_bn_h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--nz-ink); }
+.pz_bn_h b { flex: none; font-size: 13px; color: var(--nz-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pz_bn .pz_bar { height: 6px; margin-top: 10px; }
+.pz_bn small { display: block; margin-top: 6px; font-size: 12px; color: var(--nz-muted); }
+.pz_bn.on small { color: var(--nz-ok); }
+.pz_bn.on .pz_bn_h b { color: var(--nz-gold); }
+.pz_pts_how > * { white-space: nowrap; }

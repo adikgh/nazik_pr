@@ -31,8 +31,21 @@
 		$mid = (int)$m['id'];
 		db::query("insert ignore into pz_checkin (meeting_id, user_id, at) values ('$mid', '$uid', now())");
 		db::query("insert ignore into pz_rsvp (meeting_id, user_id) values ('$mid', '$uid')");
-		$n = count(pz::stamps($uid));
-		out(true, 'Тіркелдіңіз. Паспортыңызда '.$n.' мөр', ['stamps' => $n]);
+		$mp = pz::row("select coalesce(points, ".pz::pts_meet().") p from pz_meeting where id = '$mid'");
+		$n = pz::points($uid);
+		out(true, 'Тіркелдіңіз. +'.(int)$mp['p'].' балл, барлығы '.$n.' балл', ['points' => $n]);
+	}
+
+	// Тапсырма: «Орындадым» (куратор растағанда балл қосылады) немесе қайтып алу
+	if ($a == 'task' || $a == 'task_undo') {
+		$tid = (int)@$_POST['id'];
+		$ok = false; foreach (pz::tasks_for($uid) as $k) if ((int)$k['id'] === $tid && !$k['closed']) { $ok = $k; break; }
+		if (!$ok) out(false, 'Тапсырма табылмады');
+		if ($ok['status'] === 'ok') out(false, 'Бұл тапсырма расталып қойған');
+		if ($a == 'task_undo') { db::query("delete from pz_task_done where task_id = '$tid' and user_id = '$uid' and status <> 'ok'"); out(true, 'Белгі алынды'); }
+		$note = db::esc(mb_substr(trim(pz::in('note')), 0, 500));
+		db::query("insert into pz_task_done (task_id, user_id, status, note, at) values ('$tid', '$uid', 'wait', '$note', now()) on duplicate key update status = 'wait', note = values(note), at = now()");
+		out(true, 'Жіберілді. Куратор растағанда балл қосылады');
 	}
 
 	// Кездесуде таныстым

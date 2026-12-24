@@ -7,7 +7,7 @@
 	if ($st == 'off') $w[] = "locked is not null"; elseif ($st == 'wait') $w[] = "(confirmed is null or confirmed = 2) and locked is null"; else $w[] = "locked is null";
 	$order = $sort == 'new' ? 'id desc' : 'name, surname';
 	$list = pz::rows("select id, name, surname, img, business, sector, featured, in_catalog, confirmed, locked, ins_dt from user where ".implode(' and ', $w)." order by $order");
-	foreach ($list as &$u) { $u['_a'] = pz::attendance($u['id']); $u['_st'] = count(pz::stamps($u['id'])); } unset($u);
+	$PA = pz::points_all(); foreach ($list as &$u) { $u['_a'] = pz::attendance($u['id']); $u['_st'] = (int)@$PA[$u['id']]; } unset($u);
 	if ($sort == 'att') usort($list, function ($a, $b) { return $a['_a']['percent'] - $b['_a']['percent']; });
 	if ($sort == 'stamp') usort($list, function ($a, $b) { return $b['_st'] - $a['_st']; });
 	$sectors = pz::rows("select sector, count(*) n from user where `right` is null and locked is null and sector <> '' group by sector order by sector");
@@ -35,7 +35,7 @@
 			<option value="">Аты бойынша</option>
 			<option value="new" <?=($sort == 'new' ? 'selected' : '')?>>Жаңадан қосылған</option>
 			<option value="att" <?=($sort == 'att' ? 'selected' : '')?>>Қатысуы аз алдымен</option>
-			<option value="stamp" <?=($sort == 'stamp' ? 'selected' : '')?>>Мөрі көп алдымен</option>
+			<option value="stamp" <?=($sort == 'stamp' ? 'selected' : '')?>>Баллы көп алдымен</option>
 		</select>
 		<button class="pa_btn pa_btn_l">Іздеу</button>
 	</form>
@@ -44,7 +44,7 @@
 			<a class="pa_row_a" href="resident.php?id=<?=(int)$u['id']?>">
 				<div class="pa_u"><?=pz::av($u)?><span><b><?=pz::name($u)?></b><?=($u['featured'] ? '<em class="pa_star">айдың резиденті</em>' : '')?><small><?=e(trim($u['sector'].($u['sector'] && $u['business'] ? ' · ' : '').$u['business']))?></small></span></div>
 				<div class="pa_row_m">
-					<span>Мөр <b><?=$u['_st']?></b></span>
+					<span>Балл <b><?=$u['_st']?></b></span>
 					<span>Қатысу <b class="pa_pct <?=$c?>"><?=$a['percent']?>%</b></span>
 					<?php if ($u['confirmed'] == 1): ?><span class="pa_badge g">расталды</span><?php elseif ($u['confirmed'] == 2): ?><span class="pa_badge r" title="<?=e(@$fix[$u['id']])?>">түзету керек</span><?php else: ?><span class="pa_badge">күтуде</span><?php endif ?>
 					<?php if (!$u['in_catalog']): ?><span class="pa_badge">каталогта жоқ</span><?php endif ?>

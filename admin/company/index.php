@@ -3,11 +3,16 @@
 	if (!$user_id) go('/admin/');
 
 	// Платформа баптаулары (site кестесі, id = 1)
-	$F = ['name' => 'Платформа атауы', 'site' => 'Домен (мысалы nazik.gprog.kz)', 'phone' => 'Телефон (87...)', 'phone_view' => 'Телефон (көрінетін түрі)',
-		'whatsapp' => 'WhatsApp (77...)', 'whatsapp_view' => 'WhatsApp (көрінетін түрі)', 'instagram' => 'Instagram логин', 'telegram' => 'Telegram', 'youtube' => 'YouTube', 'mail' => 'Email'];
+	$F = ['name' => 'Платформа атауы', 'site' => 'Домен (мысалы nazik.gprog.kz)', 'phone' => 'Телефон', 'phone_view' => 'Телефон (көрінетін түрі)',
+		'whatsapp' => 'WhatsApp', 'whatsapp_view' => 'WhatsApp (көрінетін түрі)', 'instagram' => 'Instagram логин', 'telegram' => 'Telegram', 'youtube' => 'YouTube', 'mail' => 'Email'];
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$set = [];
-		foreach ($F as $k => $v) $set[] = "`$k` = '".db::esc(mb_substr(trim(pz::in($k)), 0, 255))."'";
+		foreach ($F as $k => $v) {
+			$val = trim(pz::in($k));
+			if ($k === 'phone') $val = pz::phone($val);
+			if ($k === 'whatsapp') $val = pz::wa($val);
+			$set[] = "`$k` = '".db::esc(mb_substr($val, 0, 255))."'";
+		}
 		if (!mysqli_num_rows(db::query("select id from site where id = 1"))) db::query("insert into site (id) values (1)");
 		db::query("update site set ".implode(', ', $set)." where id = 1");
 		$_SESSION['pz_flash'] = 'Сақталды';

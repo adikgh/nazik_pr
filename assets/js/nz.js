@@ -5,11 +5,11 @@
 
 	// Файл таңдау: браузердің шикі батырмасының орнына
 	function wrapFile(inp) {
-		if (inp.dataset.nzf || inp.closest('.acc_pop') || inp.classList.contains('dsp_n') || inp.hidden) return;
+		if (inp.dataset.nzf || inp.hasAttribute('data-drop') || inp.closest('.acc_pop') || inp.classList.contains('dsp_n') || inp.hidden) return;
 		inp.dataset.nzf = 1;
 		var w = document.createElement(inp.closest('label') ? 'span' : 'label'); w.className = 'nz_file';
 		var b = document.createElement('span'); b.className = 'nz_file_b';
-		b.innerHTML = '<i class="fal fa-image"></i>';
+		b.innerHTML = '<i class="fal ' + (/video/.test(inp.accept || '') ? 'fa-video' : (/image/.test(inp.accept || '') ? 'fa-image' : 'fa-paperclip')) + '"></i>';
 		b.appendChild(document.createTextNode(inp.multiple ? t('Фото таңдау') : t('Файл таңдау')));
 		var n = document.createElement('span'); n.className = 'nz_file_n'; n.textContent = t('Ештеңе таңдалмады');
 		inp.parentNode.insertBefore(w, inp); w.appendChild(inp); w.appendChild(b); w.appendChild(n);
@@ -83,6 +83,33 @@
 				img.src = url;
 			});
 			function fin() { if (--left) return; inp.files = dt.files; form.dataset.shrunk = 1; if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
+		});
+	});
+	// Сүйреп әкелетін аймақ: <label class="pa_drop"><input type=file data-drop>...</label>
+	document.querySelectorAll('input[type=file][data-drop]').forEach(function (inp) {
+		var z = inp.closest('.pa_drop'); if (!z) return;
+		var b = z.querySelector('b'), sp = z.querySelector('span'), b0 = b ? b.textContent : '', s0 = sp ? sp.textContent : '';
+		var pv = z.parentNode.querySelector('.pa_drop_pv');
+		function show() {
+			var fs = Array.prototype.slice.call(inp.files || []);
+			z.classList.toggle('on', fs.length > 0);
+			if (!fs.length) { if (b) b.textContent = b0; if (sp) sp.textContent = s0; if (pv) { pv.hidden = true; pv.innerHTML = ''; } return; }
+			var mb = fs.reduce(function (a, f) { return a + f.size; }, 0) / 1048576;
+			if (b) b.textContent = fs.length === 1 ? fs[0].name : fs.length + ' ' + t('файл таңдалды');
+			if (sp) sp.textContent = mb.toFixed(mb < 10 ? 1 : 0) + ' МБ · ' + t('басқасын таңдау үшін басыңыз');
+			if (pv) {
+				pv.innerHTML = ''; pv.hidden = false;
+				fs.slice(0, 24).forEach(function (f) { if (!/^image\//.test(f.type)) return; var im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(f); pv.appendChild(im); });
+				if (!pv.children.length) pv.hidden = true;
+			}
+		}
+		inp.addEventListener('change', function () { if (inp.form) delete inp.form.dataset.shrunk; show(); });
+		['dragenter', 'dragover'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.add('drag'); }); });
+		['dragleave', 'drop'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.remove('drag'); }); });
+		z.addEventListener('drop', function (e) {
+			var fl = e.dataTransfer && e.dataTransfer.files; if (!fl || !fl.length) return;
+			try { inp.files = fl; } catch (x) { return; }
+			show();
 		});
 	});
 })();

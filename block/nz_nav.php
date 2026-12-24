@@ -3,10 +3,14 @@
 	// Резидент пен куратор үшін бір ғана үлгі.
 	$nz_admin = !empty($user_right);
 	$mn = isset($menu_name) ? $menu_name : '';
+	require_once __DIR__.'/../config/persona.php';
+	$nz_badge = [];
 	if ($nz_admin) {
+		$nz_badge['pz_task'] = pz::task_wait();
 		$nz_items = [
 			['pz_meet', '/admin/persona/', 'fa-calendar-star', 'Кездесулер'],
 			['pz_res', '/admin/persona/residents.php', 'fa-users', 'Резиденттер'],
+			['pz_task', '/admin/persona/tasks.php', 'fa-tasks', 'Тапсырмалар', 'Тапсырма'],
 			['list', '/admin/list/', 'fa-graduation-cap', 'Курстар'],
 		];
 		$nz_more = [
@@ -35,7 +39,7 @@
 	<div class="nz_top_c">
 		<a class="nz_brand" href="<?=$nz_home?>">Нәзік Persona<small><?=$nz_role?></small></a>
 		<nav class="nz_nav">
-			<?php foreach ($nz_items as $nzit): ?><a class="<?=($nzit[0] == $mn ? 'on' : '')?>" href="<?=$nzit[1]?>"><?=$nzit[3]?></a><?php endforeach ?>
+			<?php foreach ($nz_items as $nzit): ?><a class="<?=($nzit[0] == $mn ? 'on' : '')?>" href="<?=$nzit[1]?>"><?=$nzit[3]?><?php if (!empty($nz_badge[$nzit[0]])): ?><em class="nz_bdg"><?=$nz_badge[$nzit[0]]?></em><?php endif ?></a><?php endforeach ?>
 			<?php foreach ($nz_more as $nzit): if (!$nzit[0]) continue; ?><a class="<?=($nzit[0] == $mn ? 'on' : '')?>" href="<?=$nzit[1]?>"><?=$nzit[3]?></a><?php endforeach ?>
 		</nav>
 		<div class="nz_lang" role="group" aria-label="Тіл">
@@ -44,7 +48,7 @@
 		<details class="nz_me">
 			<summary aria-label="Аккаунт"><span class="nz_av" <?=($nz_img ? 'style="background-image:url('.$nz_img.')"' : '')?>><?php if (!$nz_img): ?><i class="fal fa-user"></i><?php endif ?></span></summary>
 			<div class="nz_menu">
-				<div class="nz_menu_h"><b><?=e($nz_uname)?></b><small><?=e(@$user['phone'])?></small></div>
+				<div class="nz_menu_h"><b><?=e($nz_uname)?></b><small class="nz_num"><?=e(pz::phone_view(@$user['phone']))?></small></div>
 				<?php foreach ($nz_more as $nzit): ?><a href="<?=$nzit[1]?>" <?=(!$nzit[0] ? 'target="_blank" rel="noopener"' : '')?>><i class="fal <?=$nzit[2]?>"></i><?=$nzit[3]?></a><?php endforeach ?>
 				<button type="button" data-acc="edit"><i class="fal fa-user"></i>Менің аккаунтым</button>
 				<button type="button" data-acc="phone"><i class="fal fa-mobile"></i>Телефон номерім</button>
@@ -55,7 +59,7 @@
 	</div>
 </header>
 <nav class="nz_tab" aria-label="Мәзір">
-	<?php foreach ($nz_items as $nzit): ?><a class="<?=($nzit[0] == $mn ? 'on' : '')?>" href="<?=$nzit[1]?>"><i class="fal <?=$nzit[2]?>"></i><span><?=$nzit[3]?></span></a><?php endforeach ?>
+	<?php foreach ($nz_items as $nzit): ?><a class="<?=($nzit[0] == $mn ? 'on' : '')?>" href="<?=$nzit[1]?>"><i class="fal <?=$nzit[2]?>"></i><?php if (!empty($nz_badge[$nzit[0]])): ?><em class="nz_bdg"><?=$nz_badge[$nzit[0]]?></em><?php endif ?><span><?=(isset($nzit[4]) ? $nzit[4] : $nzit[3])?></span></a><?php endforeach ?>
 	<?php if ($nz_more): ?><button type="button" class="<?=($nz_more_act ? 'on' : '')?>" data-nzmore><i class="fal fa-ellipsis-h"></i><span>Тағы</span></button><?php endif ?>
 </nav>
 <?php endif ?>

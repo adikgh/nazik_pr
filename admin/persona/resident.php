@@ -22,7 +22,7 @@
 			foreach (['name' => 100, 'surname' => 100, 'business' => 255, 'sector' => 100, 'offer' => 1000, 'seeking' => 1000, 'perk' => 1000, 'featured_note' => 500] as $k => $max)
 				$f[] = "`$k` = '".db::esc(mb_substr(trim(pz_in($k)), 0, $max))."'";
 			$f[] = "instagram = '".db::esc(mb_substr(ltrim(preg_replace('~^https?://(www\.)?instagram\.com/~i', '', trim(pz_in('instagram'))), '@'), 0, 100))."'";
-			$f[] = "whatsapp = '".db::esc(substr(preg_replace('~\D~', '', pz_in('whatsapp')), 0, 15))."'";
+			$f[] = "whatsapp = '".db::esc(substr(pz::phone(pz_in('whatsapp')), 0, 15))."'";
 			$feat = !empty($_POST['featured']) ? 1 : 0;
 			if ($feat) db::query("update user set featured = null where featured = 1");
 			$f[] = "featured = ".($feat ? 1 : 'null');
@@ -39,7 +39,7 @@
 		if ($a == 'token') { db::query("update user set token = '".bin2hex(random_bytes(16))."' where id = '$id'"); pz_flash('Жаңа сілтеме жасалды, ескісі енді істемейді'); go('resident.php?id='.$id); }
 		if ($a == 'lock') { db::query("update user set locked = ".($u['locked'] ? 'null' : '1')." where id = '$id'"); pz_flash($u['locked'] ? 'Қайта ашылды' : 'Бұғатталды: кіре алмайды, каталогта көрінбейді'); go('resident.php?id='.$id); }
 		if ($a == 'del') {
-			foreach (['pz_rsvp', 'pz_checkin', 'pz_photo_tag', 'pz_support'] as $tb) db::query("delete from $tb where user_id = '$id'");
+			foreach (['pz_rsvp', 'pz_checkin', 'pz_photo_tag', 'pz_support', 'pz_task_done', 'pz_task_user'] as $tb) db::query("delete from $tb where user_id = '$id'");
 			db::query("delete from pz_contact where user_id = '$id' or other_id = '$id'");
 			db::query("update pz_media set user_id = null where user_id = '$id'");
 			db::query("delete from pz_setting where k = 'fix_$id'");
@@ -50,7 +50,7 @@
 	if ($new) $u = ['id' => 0, 'name' => '', 'surname' => '', 'phone' => '', 'business' => '', 'sector' => '', 'offer' => '', 'seeking' => '', 'perk' => '', 'instagram' => '', 'whatsapp' => '', 'featured' => null, 'featured_note' => '', 'in_catalog' => 1, 'confirmed' => null, 'img' => '', 'locked' => null, 'token' => ''];
 	else {
 		if (empty($u['token'])) { $u['token'] = bin2hex(random_bytes(16)); db::query("update user set token = '{$u['token']}' where id = '$id'"); }
-		$a = pz::attendance($id); $st = pz::stamps($id);
+		$a = pz::attendance($id); $st = pz::points_log($id); $pts = 0; foreach ($st as $x) $pts += (int)$x['p'];
 		$fix = pz::row("select v from pz_setting where k = 'fix_$id'");
 		$c = !$a['held'] ? '' : ($a['percent'] >= 70 ? 'g' : ($a['percent'] < 40 ? 'r' : ''));
 		$host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http').'://'.$_SERVER['HTTP_HOST'];
@@ -65,13 +65,13 @@
 	<?php if ($new): ?>
 		<h1 class="pa_h">Жаңа резидент</h1>
 	<?php else: ?>
-		<div class="pa_u pa_u_big"><?=pz::av($u, 'pz_av_l')?><span><h1 class="pa_h"><?=pz::name($u)?></h1><small><?=e($u['phone'])?><?=($u['locked'] ? ' · бұғатталған' : '')?></small></span></div>
+		<div class="pa_u pa_u_big"><?=pz::av($u, 'pz_av_l')?><span><h1 class="pa_h"><?=pz::name($u)?></h1><small><?=e(pz::phone_view($u['phone']))?><?=($u['locked'] ? ' · бұғатталған' : '')?></small></span></div>
 	<?php endif ?>
 	<?=pz_flash()?>
 
 	<?php if (!$new): ?>
 		<div class="pa_kpi">
-			<div><b><?=count($st)?></b><span>мөр, барлығы <?=$S['season_total']?></span></div>
+			<div><b><?=$pts?></b><span>балл</span></div>
 			<div><b class="pa_pct <?=$c?>"><?=$a['percent']?>%</b><span>қатысу, <?=$a['came']?> / <?=$a['held']?></span></div>
 			<div><b><?=($u['confirmed'] == 1 ? 'Иә' : ($u['confirmed'] == 2 ? 'Түзету' : 'Күтуде'))?></b><span>карточканы растауы</span></div>
 		</div>
@@ -93,11 +93,11 @@
 		<input type="hidden" name="a" value="save">
 		<label>Есімі<input name="name" required maxlength="100" value="<?=e($u['name'])?>"></label>
 		<label>Тегі<input name="surname" maxlength="100" value="<?=e($u['surname'])?>"></label>
-		<label>Телефон (кіру үшін, міндетті емес)<input name="phone" type="tel" inputmode="tel" value="<?=e($u['phone'])?>" placeholder="8 7__ ___ __ __"></label>
+		<label>Телефон (кіру үшін, міндетті емес)<input name="phone" type="tel" inputmode="tel" value="<?=e(pz::phone_view($u['phone']))?>" placeholder="8 7__ ___ __ __"></label>
 		<label>Сала<input name="sector" value="<?=e($u['sector'])?>" list="sectors" maxlength="100"></label>
 		<label class="w">Бизнесі<input name="business" value="<?=e($u['business'])?>" maxlength="255"></label>
 		<label>Instagram (логин)<input name="instagram" value="<?=e($u['instagram'])?>" placeholder="nazik_persona"></label>
-		<label>WhatsApp нөмірі<input name="whatsapp" type="tel" inputmode="tel" value="<?=e($u['whatsapp'])?>" placeholder="7701..."></label>
+		<label>WhatsApp нөмірі<input name="whatsapp" type="tel" inputmode="tel" value="<?=e(pz::phone_view($u['whatsapp']))?>" placeholder="8 7__ ___ __ __"></label>
 		<label class="w">Сурет<input type="file" name="img" accept="image/jpeg,image/png,image/webp" data-shrink="1200"></label>
 		<label class="w">Ұсына алады<textarea name="offer" rows="3"><?=e($u['offer'])?></textarea></label>
 		<label class="w">Іздейді<textarea name="seeking" rows="3"><?=e($u['seeking'])?></textarea></label>
@@ -112,8 +112,8 @@
 
 	<?php if (!$new): ?>
 		<?php if (count($st)): ?>
-			<div class="pa_card"><h3>Мөрлер</h3>
-				<?php foreach ($st as $s): ?><div class="pa_row"><span><?=e(pz::d($s['date']))?></span><b><?=e($s['title'])?></b><small><?=e(pz::KIND[$s['kind']] ?? '')?></small></div><?php endforeach ?>
+			<div class="pa_card"><h3>Балл тарихы · <?=$pts?></h3>
+				<?php foreach ($st as $s): ?><div class="pa_row"><span><?=e(pz::d($s['d']))?></span><b><?=e($s['title'])?></b><small><?=($s['t'] == 'meet' ? 'кездесу' : 'тапсырма')?> · +<?=(int)$s['p']?></small></div><?php endforeach ?>
 			</div>
 		<?php endif ?>
 		<div class="pa_card pa_danger">
@@ -121,7 +121,7 @@
 			<form method="post"><input type="hidden" name="a" value="lock"><button class="pa_btn pa_btn_l"><?=($u['locked'] ? 'Қайта ашу' : 'Бұғаттау')?></button></form>
 		</div>
 		<div class="pa_card pa_danger">
-			<span>Резидентті толық өшіру: мөрлері, белгілері мен байланыстары да өшеді</span>
+			<span>Резидентті толық өшіру: баллы, белгілері мен байланыстары да өшеді</span>
 			<form method="post" data-confirm="<?=e(pz::name($u))?> толық өшірілсін бе? Мұны қайтару мүмкін емес." data-yes="Өшіру"><input type="hidden" name="a" value="del"><button class="pa_btn pa_btn_r">Өшіру</button></form>
 		</div>
 	<?php endif ?>

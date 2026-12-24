@@ -155,3 +155,27 @@ body .nz_app { padding-top: 0 !important; margin-top: 0 !important; }
 .nz_sign_help { color: #8f7a6f; font-size: 13px; margin-top: 24px; }
 .nz_sign_help a { color: #D8B27A; }
 .nz_sign .nz_lang { display: inline-flex; margin: 0 auto 28px; }
+
+/* Беттің тақырыбы астындағы картаға жабыспасын (2026-12-24) */
+body.nz_res .uhead, body.nz_cur .uhead { padding-bottom: 16px; }
+body.nz_res .uhead_c, body.nz_cur .uhead_c { height: auto; overflow: visible; line-height: 1.25; padding-bottom: 2px; white-space: normal; }
+body.nz_res .cb_kpi b, body.nz_res .cb_cb h3, body.nz_res .cb_ri b, body.nz_res .cb_help b { color: var(--nz-ink); }
+
+/* Курс пен сабақ беттері: ескі ақ блоктар қою тақырыпқа (2026-12-24) */
+body.nz_res .uitemc_u, body.nz_res .ls_card, body.nz_res .ls_side { background: var(--nz-surf) !important; border-color: var(--nz-line) !important; color: var(--nz-ink); }
+body.nz_res .ls_li_act { background: var(--ag-soft) !important; }
+body.nz_res .nvg_i, body.nz_res .coursls_in, body.nz_res .uitemc_u span, body.nz_res .uitemci span { color: var(--nz-ink) !important; }
+body.nz_res .uitemc_u span[style*="opacity"], body.nz_res .uitemci_l span { color: var(--nz-muted) !important; }
+body.nz_res .uhead_lb { background: transparent !important; color: var(--nz-ink) !important; }
+body.nz_res .coursls_i, body.nz_res .coursls_in { border-color: var(--nz-line) !important; }
+body.nz_res .cours_ls { border-color: var(--nz-line) !important; border-radius: 16px; overflow: hidden; margin: 0 16px; width: auto !important; box-sizing: border-box; }
+body.nz_res .coursls_ic, body.nz_res .uitemci_tt span { color: var(--nz-muted) !important; }
+body.nz_res .ls_bar { background: var(--ag-soft) !important; }
+body.nz_res .ls_bar i { background: var(--nz-foil) !important; }
+body.nz_res .ls_nav a, body.nz_res a.ls_next { color: var(--nz-gold) !important; }
+body.nz_res a.ls_btn[href*="/education/lesson/"] { color: var(--nz-gold) !important; }
+body.nz_res .ls_pn a, body.nz_res .ls_pn { color: var(--nz-gold) !important; }
+/* Санауыш белгі (мәзірде) */
+.nz_bdg { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--nz-bad, #A33A3A); color: #fff; font: 600 11px/1 var(--nz-sans); font-style: normal; vertical-align: 1px; }
+.nz_tab a { position: relative; }
+.nz_tab .nz_bdg { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; }

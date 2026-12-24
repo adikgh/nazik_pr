@@ -10,6 +10,18 @@
 		var b = $(this); post({ a: 'rsvp', id: b.data('rsvp'), v: b.attr('data-v') }, function () { location.reload(); });
 	});
 
+	// Тапсырма: «Орындадым» → қысқа түсініктеме (міндетті емес) → жіберу
+	$(document).on('click', '[data-task]', function () {
+		var b = $(this), box = b.closest('.pz_task'), f = box.find('.pz_task_f');
+		if (f.length && f.prop('hidden')) { f.prop('hidden', false); f.find('textarea').focus(); b.text(nzt('Жіберу')); return; }
+		b.prop('disabled', true);
+		post({ a: 'task', id: b.data('task'), note: f.find('textarea').val() || '' }, function (r) { toast(r.msg); setTimeout(function () { location.reload(); }, 900); });
+		setTimeout(function () { b.prop('disabled', false); }, 1500);
+	});
+	$(document).on('click', '[data-task-undo]', function () {
+		post({ a: 'task_undo', id: $(this).data('task-undo') }, function () { location.reload(); });
+	});
+
 	$(document).on('click', '[data-checkin]', function () { $('#pzCode').prop('hidden', false); $('#pzCodeIn').val('').focus(); });
 	$(document).on('click', '[data-close]', function () { $(this).closest('.pz_modal').prop('hidden', true); });
 	$(document).on('input', '#pzCodeIn', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); if (this.value.length == 4) $('[data-sendcode]').trigger('click'); });
