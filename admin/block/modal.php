@@ -38,4 +38,4 @@
 		   <i class="fab fa-whatsapp"></i>
 		</div>
 	</a>
-<?php endif ?>
+<?php endif ?><?php include __DIR__."/../../block/acc_modal.php"; ?>

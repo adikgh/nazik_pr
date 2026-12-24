@@ -1,9 +1,9 @@
-<?php include "../icore.php";
+<?php include "../icore.php"; go('/'); // nz-redirect: бұл бет Nazik-те қолданылмайды
 
 	//
 	// if (!$user_right) go('/admin/');
 
-	// Оқушылар тізімі
+	// Резиденттер тізімі
 	$filter = 1;
 	if ($_GET['on'] == 1) {
 		$sub_buy = db::query("select * from c_sub_buy where sub_id = '$sub_id' and off is null order by ins_dt desc limit 50");
@@ -18,7 +18,7 @@
 
 	// 
 	$pod_menu_name = 'users';
-	$site_set['utop_nm'] = $sub['name_'.$lang].' (оқушылар)';
+	$site_set['utop_nm'] = $sub['name_'.$lang].' (резиденттер)';
 	// $site_set['utop_bk'] = 'cours/item/?id='.$cours_id;
 	// $site_set['um_menu'] = '';
 	$css = ['admin/cours', 'admin/item', 'admin/club/main', 'admin/user'];
@@ -40,7 +40,7 @@
 					<div class="ucours_tm ucours_tm_btn">
 						<button class="btn btn_cm add_user_btn">
 							<i class="fal fa-user-plus"></i>
-							<span>Оқушыны қосу</span>
+							<span>Резидентті қосу</span>
 						</button>
 					</div>
 					<div class="ucours_tm">
@@ -160,7 +160,7 @@
 									<div class="menu_c uc_uibs">
 										<div class="menu_ci cursor_none">
 											<div class="menu_cin"><i class="fal fa-calendar-alt"></i></div>
-											<div class="menu_cih">Доступ уақыты</div>
+											<div class="menu_cih">Қолжетімділік мерзімі</div>
 										</div>
 										<div class="menu_ci sms_send">
 											<div class="menu_cin"><i class="fal fa-paper-plane"></i></div>
@@ -168,7 +168,7 @@
 										</div>
 										<div class="menu_ci uc_uib_del user_del">
 											<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-											<div class="menu_cih">Оқушыны өшіру</div>
+											<div class="menu_cih">Резидентті өшіру</div>
 										</div>
 									</div>
 								</div>
@@ -192,12 +192,12 @@
 		<div class="pop_bl_a add_user_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c txt_c">
-				<h4>Оқушыны қосу</h4>
+				<h4>Резидентті қосу</h4>
 				<p>Нөмерін немесе почтасын жазыңыз<br>доступ ашылады</p>
 			</div>
 			<div class="form_c">
 				<div class="form_im form_im_btn">
-					<div class="form_im_btn_t">Доступ түрі:</div>
+					<div class="form_im_btn_t">Қолжетімділік түрі:</div>
 					<div class="form_im_btn_i form_im_btn_act"><i class="fal fa-mobile"></i><span>Телефон</span></div>
 					<div class="form_im_btn_i"><i class="fal fa-at"></i><span>Почта</span></div>
 				</div>

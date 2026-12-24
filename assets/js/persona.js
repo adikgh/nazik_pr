@@ -3,7 +3,7 @@
 	var URL = '/education/persona/get.php';
 	function toast(t) { if (!t) return; var el = $('<div class="pz_toast"></div>').text(t).appendTo('body'); setTimeout(function () { el.fadeOut(300, function () { el.remove(); }); }, 2600); }
 	function post(d, ok) {
-		$.post(URL, d, function (r) { if (r && r.ok) ok(r); else toast(r && r.msg ? r.msg : 'Қате'); }, 'json').fail(function () { toast('Байланыс қатесі'); });
+		$.post(URL, d, function (r) { if (r && r.ok) ok(r); else toast(r && r.msg ? r.msg : nzt('Қате')); }, 'json').fail(function () { toast(nzt('Байланыс қатесі')); });
 	}
 
 	$(document).on('click', '[data-rsvp]', function () {
@@ -18,14 +18,14 @@
 		$.post(URL, { a: 'checkin', code: $('#pzCodeIn').val() }, function (r) {
 			b.prop('disabled', false); toast(r.msg);
 			if (r.ok) setTimeout(function () { location.reload(); }, 1200); else $('#pzCodeIn').val('').focus();
-		}, 'json').fail(function () { b.prop('disabled', false); toast('Байланыс қатесі'); });
+		}, 'json').fail(function () { b.prop('disabled', false); toast(nzt('Байланыс қатесі')); });
 	});
 
 	$(document).on('click', '[data-met]', function () {
 		var b = $(this), v = +b.attr('data-v');
 		post({ a: 'contact', id: b.data('met'), v: v }, function (r) {
 			b.attr('data-v', v ? 0 : 1).toggleClass('on', !!v);
-			if (b.hasClass('pz_btn')) b.toggleClass('pz_btn_done', !!v).toggleClass('pz_btn_l', !v).text(v ? 'Таныспыз ✓' : 'Кездесуде таныстым');
+			if (b.hasClass('pz_btn')) b.toggleClass('pz_btn_done', !!v).toggleClass('pz_btn_l', !v).text(v ? nzt('Таныстым ✓') : nzt('Кездесуде таныстым'));
 			toast(r.msg);
 		});
 	});
@@ -38,7 +38,7 @@
 
 	$(document).on('click', '[data-confirm]', function () {
 		var ok = +$(this).data('confirm'), note = '';
-		if (!ok) { note = prompt('Нені түзету керек?') || ''; if (!note) return; }
+		if (!ok) { note = prompt(nzt('Нені түзету керек?')) || ''; if (!note) return; }
 		post({ a: 'confirm', ok: ok, note: note }, function (r) { toast(r.msg); setTimeout(function () { location.reload(); }, 1000); });
 	});
 

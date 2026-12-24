@@ -44,7 +44,7 @@
 	$pod_menu_name = 'users';
 
 	$site_set['menu_mb'] = false;
-	$site_set['utop_nm'] = 'Оқушылар';
+	$site_set['utop_nm'] = 'Резиденттер';
 	$site_set['utop_bk'] = 'course/admin/?id='.$cours_id;
 	$css = ['education/item', 'education/user2'];
 	$js = ['education/admin'];
@@ -62,7 +62,7 @@
 					<div class="ucours_tm ucours_tm_btn">
 						<button class="btn btn_cm add_user_btn">
 							<i class="fal fa-user-plus"></i>
-							<span>Оқушыны қосу</span>
+							<span>Резидентті қосу</span>
 						</button>
 					</div>
 					<div class="ucours_tm">
@@ -176,7 +176,7 @@
 									<div class="menu_c uc_uibs">
 										<div class="menu_ci cursor_none">
 											<div class="menu_cin"><i class="fal fa-calendar-alt"></i></div>
-											<div class="menu_cih">Доступ уақыты</div>
+											<div class="menu_cih">Қолжетімділік мерзімі</div>
 										</div>
 										<div class="menu_ci sms_send">
 											<div class="menu_cin"><i class="fal fa-paper-plane"></i></div>
@@ -184,7 +184,7 @@
 										</div>
 										<div class="menu_ci uc_uib_del user_del">
 											<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-											<div class="menu_cih">Оқушыны өшіру</div>
+											<div class="menu_cih">Резидентті өшіру</div>
 										</div>
 									</div>
 								</div>
@@ -227,7 +227,7 @@
 	<div class="ucours_tm ucours_tm_btn dsp_n">
 		<button class="btn btn_cm add_user_btn">
 			<i class="fal fa-user-plus"></i>
-			<span>Оқушыны қосу</span>
+			<span>Резидентті қосу</span>
 		</button>
 	</div>
 
@@ -240,17 +240,17 @@
 		<div class="pop_bl_c">
 			<!-- <div class="btn btn_dd2 set_user_back"><i class="fal fa-times"></i></div> -->
 			<div class="">
-				<div class="menu_ci cursor_none" data-title="Доступ уақытын ауыстыру">
+				<div class="menu_ci cursor_none" data-title="Қолжетімділік мерзімін ауыстыру">
 					<div class="menu_cin"><i class="fal fa-calendar-alt"></i></div>
-					<div class="menu_cih">Доступ уақыты</div>
+					<div class="menu_cih">Қолжетімділік мерзімі</div>
 				</div>
 				<div class="menu_ci sms_send" data-title="Смс қайта жіберу" data-id="<?=$buy_d['id']?>">
 					<div class="menu_cin"><i class="fal fa-paper-plane"></i></div>
 					<div class="menu_cih">СМС қайта жіберу</div>
 				</div>
-				<div class="menu_ci uc_uib_del user_del" data-title="Оқушыны өшіру" data-id="<?=$buy_d['id']?>">
+				<div class="menu_ci uc_uib_del user_del" data-title="Резидентті өшіру" data-id="<?=$buy_d['id']?>">
 					<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-					<div class="menu_cih">Оқушыны өшіру</div>
+					<div class="menu_cih">Резидентті өшіру</div>
 				</div>
 			</div>
 		</div>
@@ -262,7 +262,7 @@
 		<div class="pop_bl_a add_user_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h4>Оқушыны қосу</h4>
+				<h4>Резидентті қосу</h4>
 				<div class="btn btn_dd2 add_user_back"><i class="fal fa-times"></i></div>
 				<!-- <p>Номерін немесе почтасын жазыңыз<br>доступ ашылады</p> -->
 			</div>
@@ -286,7 +286,7 @@
 
 				<div class="form_c">
 					<div class="form_im form_im_btn">
-						<div class="form_im_btn_t">Доступ түрі:</div>
+						<div class="form_im_btn_t">Қолжетімділік түрі:</div>
 						<div class="form_im_btn_i form_im_btn_act"><i class="fal fa-mobile"></i><span>Телефон</span></div>
 						<div class="form_im_btn_i"><i class="fal fa-at"></i><span>Почта</span></div>
 					</div>

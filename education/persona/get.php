@@ -25,14 +25,14 @@
 		$m = pz::row("select id, title from pz_meeting where date = '$t' and code = '$code' limit 1");
 		if (!$m) {
 			$_SESSION['pz_fail'] = ($fail >= 5 ? 0 : $fail) + 1; $_SESSION['pz_fail_at'] = time();
-			out(false, pz::n("select count(*) from pz_meeting where date = '$t'") ? 'Код қате' : 'Бүгін кездесу жоқ');
+			out(false, 'Код дұрыс емес немесе бүгін кездесу жоқ');
 		}
 		$_SESSION['pz_fail'] = 0;
 		$mid = (int)$m['id'];
 		db::query("insert ignore into pz_checkin (meeting_id, user_id, at) values ('$mid', '$uid', now())");
 		db::query("insert ignore into pz_rsvp (meeting_id, user_id) values ('$mid', '$uid')");
 		$n = count(pz::stamps($uid));
-		out(true, 'Тіркелдіңіз. Паспортқа '.$n.'-мөр қосылды', ['stamps' => $n]);
+		out(true, 'Тіркелдіңіз. Паспортыңызда '.$n.' мөр', ['stamps' => $n]);
 	}
 
 	// Кездесуде таныстым

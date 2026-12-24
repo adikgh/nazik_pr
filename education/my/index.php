@@ -39,7 +39,7 @@
 
 	// Сәлемдесу және күн ойы
 	$hr = (int)date('G');
-	$hello = $hr < 12 ? 'Қайырлы таң' : ($hr < 18 ? 'Қайырлы күн' : 'Қайырлы кеш');
+	$hello = 'Сәлем';
 	$quotes = ['Бейсанадан санаға көтерілгенде барлық нәрсенің шешімі пайда болады.', 'Өміріңіз өзгерсін десеңіз, алдымен ойыңызды өзгертіңіз.', 'Сенің қолыңнан бәрі келеді. Тек сол нәрсені жасауға өзіңе рұқсат бер.', 'Мәселенің шешімі көбіне сыртта емес, ішімізде.', 'Өзіңді бар қалпыңда қабылдау — өзгерістің бірінші қадамы.'];
 	$quote = $quotes[(int)date('z') % count($quotes)];
 
@@ -74,19 +74,19 @@
 
 			<!-- көрсеткіштер -->
 			<div class="cb_kpi">
-				<div><i class="fal fa-layer-group"></i><b><?=count($active)?></b><span>белсенді бағдарлама</span></div>
+				<div><i class="fal fa-layer-group"></i><b><?=count($active)?></b><span>белсенді курс</span></div>
 				<div><i class="fal fa-check-circle"></i><b><?=$total_done?></b><span>өтілген сабақ</span></div>
 				<div><i class="fal fa-book-open"></i><b><?=max(0, $total_all - $total_done)?></b><span>қалған сабақ</span></div>
 				<div><i class="fal fa-hourglass-half"></i><b><?=($min_days === null ? '∞' : $min_days)?></b><span>күн қолжетімді</span></div>
 			</div>
 
 			<!-- менің бағдарламаларым -->
-			<div class="cb_h"><h2>Менің бағдарламаларым</h2></div>
+			<div class="cb_h"><h2>Менің курстарым</h2></div>
 			<?php if (!count($active) && !mysqli_num_rows($sub_buy)): ?>
 				<div class="cb_empty">
 					<i class="fal fa-seedling"></i>
-					<h3>Әзірге бағдарлама жоқ</h3>
-					<p>Өзіңізге жақын тақырыпты таңдаңыз. Сатып алған соң сабақтар осы жерде ашылады.</p>
+					<h3>Әзірге курс жоқ</h3>
+					<p>Куратор ашқан курстар осы жерде көрінеді.</p>
 					<a class="cb_btn cb_btn_d" href="https://wa.me/<?=$site['whatsapp']?>">Куратормен байланысу</a>
 				</div>
 			<?php else: ?>
@@ -145,7 +145,7 @@
 				<div>
 					<div class="cb_h"><h2>Көмек керек пе?</h2></div>
 					<div class="cb_help">
-						<a href="https://wa.me/<?=$site['whatsapp']?>" target="_blank"><i class="fab fa-whatsapp"></i><div><b>Қолдау қызметі</b><small>Сабақ ашылмаса, жазыңыз</small></div></a>
+						<a href="https://wa.me/<?=$site['whatsapp']?>" target="_blank"><i class="fab fa-whatsapp"></i><div><b>Куратормен байланыс</b><small>Сабақ ашылмаса, WhatsApp-қа жазыңыз</small></div></a>
 						<a href="/education/acc/"><i class="fal fa-user"></i><div><b>Профиль</b><small>Аты-жөні, телефон, құпия сөз</small></div></a>
 					</div>
 				</div>

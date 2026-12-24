@@ -118,7 +118,7 @@
 		<div class="pop_bl_a cours_add_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h5>Cабақты қосу</h5>
+				<h5>Сабақты қосу</h5>
 				<div class="btn btn_dd2 cours_add_back"><i class="fal fa-times"></i></div>
 			</div>
 			<div class="pop_bl_cl">
@@ -131,21 +131,20 @@
 						</div>
 					</div>
 					<div class="form_im">
-						<div class="form_span">Доступ уақыты:</div>
+						<div class="form_span">Қолжетімділік мерзімі:</div>
 						<div class="form_imc">
 							<input type="tel" class="form_txt fr_days cours_access" placeholder="60 күн" data-lenght="1" />
 							<i class="fal fa-calendar-alt form_icon"></i>
 						</div>
 					</div>
 					<div class="form_im form_sel">
-						<div class="form_span">Доступ түрі:</div>
+						<div class="form_span">Қолжетімділік түрі:</div>
 						<div class="form_txt sel_clc pack" data-val="0">Қарапайым</div>
 						<i class="fal fa-calendar-alt form_icon"></i>
 						<i class="fal fa-caret-down form_icon_sel"></i>
 						<div class="form_im_sel sel_clc_i">
 							<div class="form_im_seli pack_each" data-val="0">Қарапайым</div>
 							<div class="form_im_seli pack_each" data-val="1">Уақытпен</div>
-							<div class="form_im_seli pack_each" data-val="2">Үй жұмысы арқылы</div>
 						</div>
 					</div>
 					<div class="form_im">
@@ -171,7 +170,7 @@
 								</div>
 							</div>
 							<div class="form_im">
-								<div class="form_span">Жіңілдетілген бағасы:</div>
+								<div class="form_span">Жеңілдетілген бағасы:</div>
 								<div class="form_imc">
 									<input type="tel" class="form_txt fr_price cours_price_sole" placeholder="10.000 тг" data-lenght="1" />
 									<i class="fal fa-tenge form_icon"></i>
@@ -182,7 +181,7 @@
 
 					<div class="prs_block">
 						<div class="form_im form_im_toggle">
-							<div class="form_span">Информация жазу:</div>
+							<div class="form_span">Сипаттамасы:</div>
 							<input type="checkbox" class="info_inp" data-val="" />
 							<div class="form_im_toggle_btn prs_clc"></div>
 						</div>
@@ -298,7 +297,7 @@
 		<div class="pop_bl_a cours_add_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h5>Cабақты қосу</h5>
+				<h5>Сабақты қосу</h5>
 				<div class="btn btn_dd2 cours_add_back"><i class="fal fa-times"></i></div>
 			</div>
 			<div class="pop_bl_cl">
@@ -309,7 +308,7 @@
 						<i class="fal fa-text form_icon"></i>
 					</div>
 					<div class="form_im">
-						<div class="form_span">Доступ уақыты:</div>
+						<div class="form_span">Қолжетімділік мерзімі:</div>
 						<input type="tel" class="form_txt fr_days cours_access" placeholder="60 күн" data-lenght="1" />
 						<i class="fal fa-calendar-alt form_icon"></i>
 					</div>
@@ -344,7 +343,7 @@
 					</div>
 
 					<div class="form_im form_im_toggle">
-						<div class="form_span">Информация жазу:</div>
+						<div class="form_span">Сипаттамасы:</div>
 						<input type="checkbox" class="info_inp" data-val="" />
 						<div class="form_im_toggle_btn number1_clc"></div>
 					</div>

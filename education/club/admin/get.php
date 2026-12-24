@@ -1,4 +1,4 @@
-<?php include "../../../config/core_edu.php";
+<?php include "../../../config/core_edu.php"; exit('none'); // nz-redirect
 
 
    // time

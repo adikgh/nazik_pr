@@ -1,4 +1,4 @@
-<?php include "icore.php";
+<?php include "icore.php"; go('/'); // nz-redirect: бұл бет Nazik-те қолданылмайды
 
 	// 
 	// if (!$user_right && $buy == 0) go('/admin/');

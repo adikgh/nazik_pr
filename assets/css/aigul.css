@@ -103,3 +103,24 @@ input, textarea, select{font-family:var(--ag-sans)}
 	.cmenu{display:none}
 }
 
+
+/* Аккаунт терезелері */
+.acc_lock { overflow: hidden; }
+.acc_pop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.acc_pop[hidden], .acc_toast[hidden] { display: none; }
+.acc_pop_bg { position: absolute; inset: 0; background: rgba(30, 16, 16, .45); }
+.acc_pop_c { position: relative; width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.12); color: #2a1d1d; font-size: 14px; }
+.acc_pop_h { display: flex; align-items: center; justify-content: space-between; }
+.acc_pop_h h5 { margin: 0; font-size: 18px; font-weight: 500; }
+.acc_x { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #7a6a66; cursor: pointer; font-size: 16px; }
+.acc_x:hover { background: #f4ece8; }
+.acc_ph { display: flex; align-items: center; gap: 12px; cursor: pointer; color: #7b2f2f; font-weight: 500; }
+.acc_av { width: 56px; height: 56px; border-radius: 50%; background: #f4ece8 center/cover no-repeat; display: inline-flex; align-items: center; justify-content: center; color: #9a8580; font-size: 18px; flex: none; }
+.acc_f { display: flex; flex-direction: column; gap: 4px; color: #7a6a66; font-size: 13px; }
+.acc_f input { height: 40px; border: 1px solid rgba(42,29,29,.14); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; color: #2a1d1d; background: #fff; }
+.acc_f input:focus { outline: 2px solid rgba(123,47,47,.35); outline-offset: 1px; border-color: #7b2f2f; }
+.acc_note { margin: 0; color: #7a6a66; }
+.acc_btn { height: 40px; margin-top: 4px; border: 0; border-radius: 10px; background: #7b2f2f; color: #fff; font: inherit; font-weight: 500; cursor: pointer; transition: background-color .15s; }
+.acc_btn:hover { background: #662525; }
+.acc_btn:disabled { opacity: .6; }
+.acc_toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1001; background: #2a1d1d; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; }

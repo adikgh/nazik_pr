@@ -12,6 +12,7 @@
 ?><!DOCTYPE html>
 <html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Nazik Persona</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F8F1E7;color:#2E1414;font:16px/1.5 Montserrat,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-h1{font:600 40px "Cormorant Garamond",Georgia,serif;color:#4A1111;margin:0 0 12px}p{max-width:360px;color:#7E625A;margin:0 auto 18px}a{color:#4A1111;font-weight:600}</style></head>
-<body><div><h1>Nazik Persona</h1><p>Сілтеме ескірген немесе қате. Куратордан жаңа сілтеме сұраңыз.</p><a href="/education/sign.php">Телефон арқылы кіру</a></div></body></html>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Montserrat:wght@400;500&display=swap">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 0%,#2a1212 0%,#160A0B 60%);color:#F5EBDD;font:16px/1.6 Montserrat,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+h1{font:500 44px/1 "Cormorant Garamond",Georgia,serif;margin:0 0 16px;background:linear-gradient(135deg,#F6E2B5,#D8B27A 45%,#A97A43);-webkit-background-clip:text;background-clip:text;color:transparent}p{max-width:340px;color:#B99E8E;margin:0 auto 20px;font-size:15px}a{color:#D8B27A}</style></head>
+<body><div><h1>Нәзік Persona</h1><p>Сілтеме ескірген немесе қате. Куратордан жаңа сілтеме сұраңыз.</p><a href="/education/sign.php">Телефон арқылы кіру</a></div></body></html>

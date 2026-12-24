@@ -5,7 +5,7 @@
 		if (!preg_match('~^\d{4}-\d{2}-\d{2}$~', $date) || trim(pz_in('title')) === '') { pz_flash('Күн мен тақырып міндетті'); go('/admin/persona/'); }
 		$kind = isset(pz::KIND[pz_in('kind')]) ? pz_in('kind') : 'speaker';
 		$code = pz::code();
-		db::query("insert into pz_meeting (date, time, title, speaker, place, kind, code) values ('".db::esc($date)."', '".db::esc(substr($time, 0, 5))."', '".pz_q('title')."', '".pz_q('speaker')."', '".pz_q('place')."', '$kind', '$code')");
+		db::query("insert into pz_meeting (date, time, title, speaker, place, kind, code, takeaway) values ('".db::esc($date)."', '".db::esc(substr($time, 0, 5))."', '".pz_q('title')."', '".pz_q('speaker')."', '".pz_q('place')."', '$kind', '$code', '".pz_q('takeaway')."')");
 		pz_flash('Кездесу қосылды. Код: '.$code);
 		go('/admin/persona/meeting.php?id='.db::id());
 	}
@@ -15,7 +15,7 @@
 ?>
 <?php include "../block/header.php"; ?>
 <div class="pa">
-	<div class="pa_head"><h1 class="pa_h">Клуб</h1><button type="button" class="pa_btn" id="paNewBtn"><i class="fal fa-plus"></i> Жаңа кездесу</button></div>
+	<div class="pa_head"><h1 class="pa_h">Кездесулер</h1><button type="button" class="pa_btn" id="paNewBtn"><i class="fal fa-plus"></i> Жаңа кездесу</button></div>
 	<?=pz_tabs('index')?>
 	<?=pz_flash()?>
 	<div class="pa_kpi">
@@ -34,25 +34,21 @@
 			<label class="w">Тақырыбы<input name="title" required maxlength="255"></label>
 			<label>Спикер<input name="speaker" maxlength="255"></label>
 			<label>Орны<input name="place" maxlength="255"></label>
+			<label class="w">Спикердің негізгі ойы (бір сөйлем)<input name="takeaway" maxlength="500"></label>
 			<button class="pa_btn">Қосу</button>
 		</form>
 		<p class="pa_mut">Тіркелу коды автоматты жасалады</p>
 	</div>
 
-	<div class="pa_card">
-		<table class="pa_t">
-			<tr><th>Күні</th><th>Кездесу</th><th>Код</th><th>Барады</th><th>Келді</th><th>Фото</th><th></th></tr>
-			<?php foreach ($list as $m): ?>
-				<tr class="<?=($m['date'] == $t ? 'today' : ($m['date'] < $t ? 'past' : ''))?>">
-					<td><?=e(pz::d($m['date']))?><small><?=e($m['time'])?></small></td>
-					<td><b><?=e($m['title'])?></b><small><?=e(pz::KIND[$m['kind']] ?? '')?><?=($m['speaker'] ? ' · '.e($m['speaker']) : '')?></small></td>
-					<td><code><?=e($m['code'])?></code></td>
-					<td><?=$m['rs']?></td><td><?=$m['ch']?></td><td><?=$m['ph']?></td>
-					<td class="r"><a class="pa_btn pa_btn_l" href="meeting.php?id=<?=(int)$m['id']?>">Ашу</a> <a class="pa_btn pa_btn_l" target="_blank" href="code.php?id=<?=(int)$m['id']?>">Код экраны</a></td>
-				</tr>
-			<?php endforeach ?>
-		</table>
-		<?php if (!count($list)): ?><p class="pa_mut">Әзірге кездесу жоқ</p><?php endif ?>
+	<div class="pa_card pa_list" style="padding:0">
+		<?php foreach ($list as $m): $st = $m['date'] == $t ? 'бүгін' : ($m['date'] < $t ? '' : pz::when($m['date'])); ?>
+			<a class="pa_row_a <?=($m['date'] < $t ? 'past' : '')?>" href="meeting.php?id=<?=(int)$m['id']?>" style="<?=($m['date'] < $t ? 'opacity:.7' : '')?>">
+				<div class="pa_u"><span class="pz_av" style="width:46px;height:46px;border-radius:12px;flex-direction:column;font-size:15px;line-height:1"><?=(int)date('j', strtotime($m['date']))?><small style="font-size:9px;font-weight:400"><?=e(mb_substr(pz::MON[(int)date('n', strtotime($m['date'])) - 1], 0, 3))?></small></span>
+					<span><b><?=e($m['title'])?></b><?=($m['date'] == $t ? ' <em class="pa_star">бүгін</em>' : '')?><small><?=e(pz::wd($m['date']))?> · <?=e($m['time'])?> · <?=e(pz::KIND[$m['kind']] ?? '')?><?=($m['speaker'] ? ' · '.e($m['speaker']) : '')?></small></span></div>
+				<div class="pa_row_m"><span>Барады <b><?=$m['rs']?></b></span><span>Келді <b><?=$m['ch']?></b></span><span>Фото <b><?=$m['ph']?></b></span><span>Код <b><?=e($m['code'])?></b></span></div>
+			</a>
+		<?php endforeach ?>
+		<?php if (!count($list)): ?><p class="pa_mut" style="padding:16px">Әзірге кездесу жоқ</p><?php endif ?>
 	</div>
 </div>
 <script>document.getElementById('paNewBtn').addEventListener('click', function () { var f = document.getElementById('paNew'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input[name=title]').focus(); });</script>

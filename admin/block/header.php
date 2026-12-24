@@ -4,9 +4,9 @@
 
 	<?php $menu = mysqli_fetch_array(db::query("select * from `site_menu` where name = '$menu_name' and type = 'admin'")); ?>
 	<?php include dirname(__FILE__).'/../../block/head.php'; ?>
-	<?php include 'link.php'; ?>
+	<?php include __DIR__.'/link.php'; ?>
 
 </head>
-<body id="body" class="body">
+<body id="body" class="body <?=(!empty($user_right) ? 'nz_cur' : 'nz_res')?>">
 
-	<?php include "menu.php"; ?>
+	<?php include __DIR__."/menu.php"; ?>

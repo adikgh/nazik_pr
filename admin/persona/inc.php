@@ -5,7 +5,8 @@
 	$site_set['um_menu'] = true;
 	$site_set['utop'] = false;
 	$css = ['persona_admin']; $js = [];
-	$menu_name = 'persona';
+	$_pz_b = basename($_SERVER['SCRIPT_NAME'], '.php');
+	$menu_name = in_array($_pz_b, ['residents', 'resident']) ? 'pz_res' : ($_pz_b == 'media' ? 'pz_media' : (in_array($_pz_b, ['settings', 'pages', 'page', 'menu']) ? 'company' : 'pz_meet'));
 
 	function pz_in($k) { return pz::in($k); }
 	function pz_q($k) { return db::esc(pz::in($k)); }
@@ -15,7 +16,9 @@
 		return $m ? '<div class="pa_flash">'.e($m).'</div>' : '';
 	}
 	function pz_tabs($act) {
-		$t = ['index' => ['Кездесулер', '/admin/persona/'], 'residents' => ['Резиденттер', '/admin/persona/residents.php'], 'media' => ['Медиа', '/admin/persona/media.php'], 'settings' => ['Баптаулар', '/admin/persona/settings.php']];
+		// Баптаулар бөлімінің ішкі қойындылары ғана (негізгі бөлімдер жоғарғы мәзірде)
+		if (!in_array($act, ['company', 'settings', 'pages', 'menu'])) return '';
+		$t = ['company' => ['Сайт', '/admin/company/'], 'settings' => ['Клуб', '/admin/persona/settings.php'], 'pages' => ['Беттер', '/admin/persona/pages.php'], 'menu' => ['Мәзір', '/admin/persona/menu.php']];
 		$o = '<div class="pa_tabs">';
 		foreach ($t as $k => $v) $o .= '<a class="'.($k == $act ? 'on' : '').'" href="'.$v[1].'">'.$v[0].'</a>';
 		return $o.'</div>';

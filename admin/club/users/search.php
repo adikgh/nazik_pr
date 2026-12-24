@@ -1,4 +1,4 @@
-<?php include "../../../config/core_admin.php"; 
+<?php include "../../../config/core_admin.php";  exit('none'); // nz-redirect
 
    $date = new DateTime();
    $sum = 0;
@@ -68,17 +68,17 @@
                      <i class="fal fa-angle-down"></i>
                   </div>
                   <div class="uc_uibs">
-                     <div class="uc_uib_i cursor_none" data-title2="Доступ уақытын ауыстыру">
+                     <div class="uc_uib_i cursor_none" data-title2="Қолжетімділік мерзімін ауыстыру">
                         <div><i class="fal fa-calendar-alt"></i></div>
-                        <span>Доступ уақыты</span>
+                        <span>Қолжетімділік мерзімі</span>
                      </div>
                      <div class="uc_uib_i sub_sms_send" data-title2="Смс қайта жіберу" data-id="<?=$buy_d['id']?>">
                         <div><i class="fal fa-paper-plane"></i></div>
                         <span>СМС қайта жіберу</span>
                      </div>
-                     <div class="uc_uib_i uc_uib_del sub_user_del" data-title2="Оқушыны өшіру" data-id="<?=$buy_d['id']?>">
+                     <div class="uc_uib_i uc_uib_del sub_user_del" data-title2="Резидентті өшіру" data-id="<?=$buy_d['id']?>">
                         <div><i class="fal fa-trash-alt"></i></div>
-                        <span>Оқушыны өшіру</span>
+                        <span>Резидентті өшіру</span>
                      </div>
                   </div>
                </div>

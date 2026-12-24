@@ -11,7 +11,7 @@
 	$menu_name = 'users';
 	$site_set = [
 		'ublock' => 'true',
-		'utop_nm' => 'Оқушылар',
+		'utop_nm' => 'Резиденттер',
 		'um_menu' => 'true',
 	];
 	$css = ['user', 'ucours', 'uitem', 'uc_user'];
@@ -83,7 +83,7 @@
 									</div>
 									<div class="uc_uib_i uc_uib_del cursor_none" data-title="" data-id="<?=$sub['id']?>">
 										<div><i class="fal fa-trash-alt"></i></div>
-										<span>Оқушыны өшіру</span>
+										<span>Резидентті өшіру</span>
 									</div>
 								</div>
 							</div>

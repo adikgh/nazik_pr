@@ -95,6 +95,45 @@
 		public static function name($u) { return e(trim($u['name'].' '.@$u['surname'])); }
 		public static function photo_url($file) { return '/education/persona/photo.php?f='.rawurlencode($file); }
 
+		// Құрастырылған беттер үшін кестелер (бір рет жасалады, sql/005_pages.sql-пен бірдей)
+		public static function ensure() {
+			static $done = false; if ($done) return; $done = true;
+			if (self::n("select count(*) from information_schema.tables where table_schema = database() and table_name = 'pz_page_open'")) return;
+			db::query("create table if not exists pz_page (id int not null auto_increment primary key, title varchar(60) not null, icon varchar(40) not null default 'fa-file-alt', blocks mediumtext, ins_dt datetime default current_timestamp) engine=InnoDB default charset=utf8mb4");
+			db::query("create table if not exists pz_page_open (page_id int not null, bkey varchar(16) not null, user_id int not null, at datetime default current_timestamp, primary key (page_id, bkey, user_id)) engine=InnoDB default charset=utf8mb4");
+		}
+		// Резидент мәзірі: кірістірілген бөлімдер + құрастырылған беттер. Ең көбі 5 көрінеді.
+		const BUILTIN = [
+			'home' => ['Кездесу', '/education/persona/', 'fa-calendar-star', 'pz_home'],
+			'my' => ['Оқу', '/education/my/', 'fa-graduation-cap', 'my'],
+			'res' => ['Резиденттер', '/education/persona/residents.php', 'fa-users', 'pz_res'],
+			'media' => ['Медиа', '/education/persona/media.php', 'fa-play-circle', 'pz_media'],
+			'pass' => ['Паспорт', '/education/persona/passport.php', 'fa-passport', 'pz_pass'],
+		];
+		const ICONS = ['fa-file-alt', 'fa-book-open', 'fa-play-circle', 'fa-gift', 'fa-star', 'fa-handshake', 'fa-list-ul', 'fa-calendar-alt', 'fa-info-circle', 'fa-heart', 'fa-graduation-cap', 'fa-tags'];
+		public static function menu($all = false) {
+			self::ensure();
+			$pages = []; foreach (self::rows("select id, title, icon from pz_page order by id") as $p) $pages['p'.$p['id']] = [$p['title'], '/education/persona/page.php?id='.$p['id'], $p['icon'], 'pz_p'.$p['id']];
+			$saved = json_decode((string)@self::set()['menu'], true) ?: [];
+			$out = []; $seen = [];
+			foreach ($saved as $m) {
+				$k = (string)@$m['k']; if (isset($seen[$k])) continue;
+				$base = isset(self::BUILTIN[$k]) ? self::BUILTIN[$k] : (isset($pages[$k]) ? $pages[$k] : null); if (!$base) continue;
+				$seen[$k] = 1; $out[] = ['k' => $k, 'label' => trim((string)@$m['label']) !== '' ? $m['label'] : $base[0], 'url' => $base[1], 'icon' => $base[2], 'act' => $base[3], 'show' => !empty($m['show'])];
+			}
+			$shown = 0; foreach ($out as $o) if ($o['show']) $shown++;
+			foreach (self::BUILTIN + $pages as $k => $b) if (!isset($seen[$k])) { $show = isset(self::BUILTIN[$k]) && $shown < 5; if ($show) $shown++; $out[] = ['k' => $k, 'label' => $b[0], 'url' => $b[1], 'icon' => $b[2], 'act' => $b[3], 'show' => $show]; }
+			return $all ? $out : array_values(array_filter($out, function ($o) { return $o['show']; }));
+		}
+		// Беттегі батырма: тек https://, tel:, mailto: (javascript:, data: т.б. өтпейді)
+		public static function link_url($u) {
+			$u = trim(preg_replace('~[\x00-\x20]+~', '', (string)$u));
+			if (preg_match('~^https://[^\s"<>]+$~i', $u)) return $u;
+			if (preg_match('~^tel:\+?[0-9()\-]{5,20}$~i', $u)) return $u;
+			if (preg_match('~^mailto:[^\s"<>@]+@[^\s"<>@]+\.[a-z]{2,}$~i', $u)) return $u;
+			return '';
+		}
+
 		// https:// сілтеме ғана (javascript: т.б. өтпейді)
 		public static function safe_url($u) {
 			$u = trim((string)$u);

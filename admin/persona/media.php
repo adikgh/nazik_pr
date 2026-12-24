@@ -15,7 +15,7 @@
 ?>
 <?php include "../block/header.php"; ?>
 <div class="pa">
-	<h1 class="pa_h">Клуб</h1>
+	<h1 class="pa_h">Медиа</h1>
 	<?=pz_tabs('media')?>
 	<?=pz_flash()?>
 	<form method="post" class="pa_card pa_form">

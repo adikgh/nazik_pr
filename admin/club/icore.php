@@ -1,4 +1,4 @@
-<?php include dirname(__FILE__)."/../../config/core_admin.php";
+<?php include dirname(__FILE__)."/../../config/core_admin.php"; go('/'); // nz-redirect: бұл бет Nazik-те қолданылмайды
 	
 	// Қолданушыны тексеру
 	if (!$user_id) go('/admin/');

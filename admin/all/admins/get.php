@@ -280,7 +280,7 @@
 							</div>
 							<div class="uc_uib_i uc_uib_del cursor_none">
 								<div><i class="fal fa-trash-alt"></i></div>
-								<span>Оқушыны өшіру</span>
+								<span>Резидентті өшіру</span>
 							</div>
 						</div>
 					</div>

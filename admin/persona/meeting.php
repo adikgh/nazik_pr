@@ -48,7 +48,7 @@
 			if ($p) { db::query("delete from pz_photo where id = '$pid'"); if (preg_match('~^[\w.-]+$~', $p['file'])) @unlink(pz::upload_dir().'/'.$p['file']); }
 			go($back.'#ph');
 		}
-		if ($a == 'del' && @$_POST['sure'] == 'иә') {
+		if ($a == 'del') {
 			foreach (pz::rows("select file from pz_photo where meeting_id = '$id'") as $p) if (preg_match('~^[\w.-]+$~', $p['file'])) @unlink(pz::upload_dir().'/'.$p['file']);
 			db::query("delete from pz_meeting where id = '$id'"); pz_flash('Кездесу өшірілді'); go('/admin/persona/');
 		}
@@ -101,7 +101,7 @@
 		<h3>Фото · <?=count($ph)?></h3>
 		<form method="post" enctype="multipart/form-data" class="pa_up">
 			<input type="hidden" name="a" value="upload">
-			<input type="file" name="ph[]" accept="image/jpeg,image/png,image/webp" multiple required>
+			<input type="file" name="ph[]" accept="image/jpeg,image/png,image/webp" multiple required data-shrink="2000">
 			<button class="pa_btn">Жүктеу</button>
 		</form>
 		<p class="pa_mut">Бірнеше фото бірден таңдауға болады (JPG/PNG/WEBP, 12 МБ дейін). Фотодағы резиденттерді белгілесеңіз, олар «Менің суреттерім»-де көреді.</p>
@@ -114,16 +114,15 @@
 							<div class="pa_tagl"><?php foreach ($res as $r): ?><label><input type="checkbox" name="u[]" value="<?=(int)$r['id']?>" <?=(isset($tags[$p['id']][$r['id']]) ? 'checked' : '')?>> <?=pz::name($r)?></label><?php endforeach ?></div>
 							<button class="pa_btn">Сақтау</button></form>
 					</details>
-					<form method="post" onsubmit="return confirm('Фотоны өшіру керек пе?')"><input type="hidden" name="a" value="delph"><input type="hidden" name="pid" value="<?=(int)$p['id']?>"><button class="pa_del">Өшіру</button></form>
+					<form method="post" data-confirm="Бұл фото өшірілсін бе?"><input type="hidden" name="a" value="delph"><input type="hidden" name="pid" value="<?=(int)$p['id']?>"><button class="pa_del">Өшіру</button></form>
 				</div>
 			<?php endforeach ?>
 		</div>
 	</div>
 
-	<form method="post" class="pa_card pa_danger">
-		<input type="hidden" name="a" value="del">
-		<span>Кездесуді толық өшіру (мөрлер мен фото да өшеді). Растау үшін «иә» деп жазыңыз:</span>
-		<input name="sure" maxlength="3" size="4"> <button class="pa_btn pa_btn_r">Өшіру</button>
-	</form>
+	<div class="pa_card pa_danger">
+		<span>Кездесуді толық өшіру: мөрлері мен фотолары да өшеді</span>
+		<form method="post" data-confirm="Кездесу толық өшірілсін бе? Мөрлер мен фотолар да өшеді, мұны қайтару мүмкін емес." data-yes="Өшіру"><input type="hidden" name="a" value="del"><button class="pa_btn pa_btn_r">Кездесуді өшіру</button></form>
+	</div>
 </div>
 <?php include "../block/footer.php"; ?>

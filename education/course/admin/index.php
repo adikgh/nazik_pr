@@ -150,7 +150,7 @@
 									<div class="coursls_i_rg">
 										<div class="btn btn_k add_lesson_b" data-id="<?=$block_id?>">
 											<i class="fal fa-plus"></i>
-											<span>Cабақ қосу</span>
+											<span>Сабақ қосу</span>
 										</div>
 									</div>
 
@@ -169,7 +169,7 @@
 							<div class="coursls_i_rg">
 								<div class="btn btn_k add_lesson_b">
 									<i class="far fa-plus"></i>
-									<span>Cабақ қосу</span>
+									<span>Сабақ қосу</span>
 								</div>
 							</div>
 						
@@ -201,7 +201,7 @@
 						<i class="fal fa-text form_icon"></i>
                </div>
 					<div class="form_im">
-						<div class="form_span">Доступ уақыты:</div>
+						<div class="form_span">Қолжетімділік мерзімі:</div>
                   <input type="tel" class="form_txt fr_days cours_access" placeholder="60 күн" data-lenght="1" value="<?=$cours_d['access']?>" />
 						<i class="fal fa-calendar-alt form_icon"></i>
                </div>
@@ -225,7 +225,7 @@
 						</div>
 					</div>
 					<div class="form_im">
-						<div class="form_span">Жіңілдетілген бағасы:</div>
+						<div class="form_span">Жеңілдетілген бағасы:</div>
 						<div class="form_imc">
 							<input type="tel" class="form_txt fr_price cours_price_sole" placeholder="10.000 тг" data-lenght="1" value="<?=$cours_d['price_sole']?>" />
 							<i class="fal fa-tenge form_icon"></i>
@@ -334,7 +334,7 @@
 					</div>
 
 					<div class="form_im form_im_toggle">
-						<div class="form_span">Информация жазу:</div>
+						<div class="form_span">Сипаттамасы:</div>
 						<input type="checkbox" class="info_inp" data-val="" />
 						<div class="form_im_toggle_btn number1_clc"></div>
 					</div>

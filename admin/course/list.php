@@ -56,7 +56,7 @@
                <div class="coursls_i_rg">
                   <div class="btn btn_k add_lesson_b">
                      <i class="fal fa-plus"></i>
-                     <span>Cабақ қосу</span>
+                     <span>Сабақ қосу</span>
                   </div>
                </div>
             <?php endif ?>
@@ -76,7 +76,7 @@
       <div class="coursls_i_rg">
          <div class="btn btn_k add_lesson_b">
             <i class="far fa-plus"></i>
-            <span>Cабақ қосу</span>
+            <span>Сабақ қосу</span>
          </div>
       </div>
    <?php endif ?>

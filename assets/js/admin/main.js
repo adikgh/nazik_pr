@@ -292,7 +292,7 @@ $(document).ready(function() {
             beforeSend: function(){ },
             error: function(data){ console.log(data) }
          })
-      } else mess('Оқушының номерін жазыңыз')
+      } else mess('Резиденттің номерін жазыңыз')
    })
 
 

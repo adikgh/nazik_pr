@@ -14,6 +14,8 @@
 	require_once __DIR__.'/db.class.php';
 	require_once __DIR__.'/fun.php';
 	require_once __DIR__.'/t.php';
+	require_once __DIR__.'/i18n.php';
+	nzi::init();
 
 	// Бетке бағыттау (header-дан кейін код әрі қарай орындалмауы үшін exit)
 	if (!function_exists('go')) {

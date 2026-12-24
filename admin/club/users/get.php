@@ -1,4 +1,4 @@
-<?php include "../icore.php";
+<?php include "../icore.php"; exit('none'); // nz-redirect
 
    // time
 	$ins_dt = $datetime;

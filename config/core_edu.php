@@ -5,7 +5,7 @@
 	require_once __DIR__.'/smsc_api.php';
 
 	$scss = ['anim', 'norm', 'education/main', 'aigul'];
-	$sjs = ['norm', 'education/main'];
+	$sjs = ['norm', 'education/main', 'acc', 'nz'];
 
 	$site_set['cl_wh'] = false;
 	$site_set['form'] = false;

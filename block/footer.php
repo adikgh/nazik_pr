@@ -10,7 +10,7 @@
 						<div class="foot_c">
 							<ul>
 								<li><a href="/#products">Курстар</a></li>
-								<li><a href="/cours/">Барлық бағдарламалар</a></li>
+								<li><a href="/cours/">Барлық курстар</a></li>
 								<li><a href="/education/">Жеке кабинет</a></li>
 							</ul>
 						</div>
@@ -41,16 +41,6 @@
 				<div class="footer_b">
 					<div class="footer_bl">© <?=$site['name']?>, <?=date('Y')?></div>
 					<div class="footer_br">
-						<a href="https://gprog.kz" target="_blank" class="gprog_bl">
-							<span>#gprog-та</span>
-							<div class="gprog_heart"><i class="fas fa-heart"></i></div>
-							<span>жасалған</span>
-							<div class="gprog_ab">
-								<div class="gprog_lg"><div class="lazy_img" data-src="https://gprog.kz/assets/img/logo/logo.png"></div></div>
-								<div class="gprog_h">G prog</div>
-								<div class="gprog_p">Бізбен өз онлайн мектебіңді аш!</div>
-							</div>
-						</a>
 					</div>
 				</div>
 

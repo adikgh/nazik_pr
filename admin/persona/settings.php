@@ -17,14 +17,14 @@
 ?>
 <?php include "../block/header.php"; ?>
 <div class="pa">
-	<h1 class="pa_h">Клуб</h1>
+	<h1 class="pa_h">Баптаулар</h1>
 	<?=pz_tabs('settings')?>
 	<?=pz_flash()?>
 	<form method="post" class="pa_card pa_form">
 		<label>Маусымдағы кездесу саны (мөр торы)<input type="number" name="season_total" min="1" max="60" value="<?=$S['season_total']?>"></label>
 		<label>Клуб мақсаты, айдағы орташа қатысу %<input type="number" name="goal_percent" min="1" max="100" value="<?=$S['goal_percent']?>"></label>
 		<label class="w">Мақсатқа жетсе берілетін сыйлық<input name="goal_prize" value="<?=e($S['goal_prize'])?>"></label>
-		<label class="w">Бас беттегі жоғарғы жазу<input name="tagline" value="<?=e($S['tagline'])?>"></label>
+		<label class="w">Беттердің үстіндегі шағын жазу<input name="tagline" value="<?=e($S['tagline'])?>"></label>
 		<div class="w"><h3>Мөр сыйлықтары</h3><p class="pa_mut">Қанша мөр жинағанда не беріледі. Бос жолдар есептелмейді.</p>
 			<?php foreach ($rw as $i => $r): ?>
 				<div class="pa_rw"><input type="number" name="rw_at[<?=$i?>]" min="1" placeholder="мөр" value="<?=e($r['at'])?>"><input name="rw_title[<?=$i?>]" placeholder="Сыйлық" value="<?=e($r['title'])?>"></div>

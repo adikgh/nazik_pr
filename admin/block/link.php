@@ -7,6 +7,15 @@
 <!-- main css -->
 <?php foreach ($scss as $i): ?> <link rel="stylesheet" type="text/css" href="/assets/css/<?=$i?>.css?v=<?=$ver?>" /> <?php endforeach ?>
 <?php foreach ($css as $i): ?> <link rel="stylesheet" type="text/css" href="/assets/css/<?=$i?>.css?v=<?=$ver?>" /> <?php endforeach ?>
+<link rel="stylesheet" href="/assets/css/nz.css?v=<?=$ver?>" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#160A0B" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Nazik Persona" />
+<link rel="apple-touch-icon" href="/assets/img/pwa-180.png" />
 
 <!-- js -->
 <script src="/assets/pl/jquery.min.js"></script>

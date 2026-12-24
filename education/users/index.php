@@ -1,4 +1,4 @@
-<?php include "../../config/core_edu.php";
+<?php include "../../config/core_edu.php"; go('/admin/persona/residents.php'); // nz-redirect: бұл бет Nazik-те қолданылмайды
 
 	// Қолданушыны тексеру
 	if (!$user_right) go('/education/');
@@ -56,7 +56,7 @@
 					<div class="ucours_tm ucours_tm_btn">
 						<button class="btn btn_cm add_user_btn">
 							<i class="fal fa-user-plus"></i>
-							<span>Оқушы қосу</span>
+							<span>Резидент қосу</span>
 						</button>
 					</div>
 					<div class="ucours_tm">
@@ -163,7 +163,7 @@
 										</div>
 										<div class="menu_ci ">
 											<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-											<div class="menu_cih">Оқушыны өшіру</div>
+											<div class="menu_cih">Резидентті өшіру</div>
 										</div>
 									</div>
 								</div>
@@ -229,7 +229,7 @@
 				</div>
 				<div class="menu_ci ">
 					<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-					<div class="menu_cih">Оқушыны өшіру</div>
+					<div class="menu_cih">Резидентті өшіру</div>
 				</div>
 			</div>
 
@@ -242,7 +242,7 @@
 		<div class="pop_bl_a add_user_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h4>Оқушыны қосу</h4>
+				<h4>Резидентті қосу</h4>
 				<div class="btn btn_dd2 add_user_back"><i class="fal fa-times"></i></div>
 				<!-- <p>Номерін немесе почтасын жазыңыз<br>доступ ашылады</p> -->
 			</div>
@@ -268,7 +268,7 @@
 
 				<div class="form_c">
 					<div class="form_im form_im_btn">
-						<div class="form_im_btn_t">Доступ түрі:</div>
+						<div class="form_im_btn_t">Қолжетімділік түрі:</div>
 						<div class="form_im_btn_i form_im_btn_act"><i class="fal fa-mobile"></i><span>Телефон</span></div>
 						<div class="form_im_btn_i"><i class="fal fa-at"></i><span>Почта</span></div>
 					</div>

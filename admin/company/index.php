@@ -23,6 +23,7 @@
 <?php include "../block/header.php"; ?>
 <div class="pa">
 	<h1 class="pa_h">Баптаулар</h1>
+	<div class="pa_tabs"><a class="on" href="/admin/company/">Сайт</a><a href="/admin/persona/settings.php">Клуб</a><a href="/admin/persona/pages.php">Беттер</a><a href="/admin/persona/menu.php">Мәзір</a></div>
 	<?php if ($flash): ?><div class="pa_flash"><?=e($flash)?></div><?php endif ?>
 	<form method="post" class="pa_card pa_form">
 		<?php foreach ($F as $k => $v): ?>
@@ -30,9 +31,5 @@
 		<?php endforeach ?>
 		<button class="pa_btn">Сақтау</button>
 	</form>
-	<div class="pa_card">
-		<h3>Басқа баптаулар</h3>
-		<p class="pa_mut"><a href="/admin/persona/settings.php">Клуб баптаулары</a> (мөр сыйлықтары, мақсат %, маусымдағы кездесу саны)</p>
-	</div>
 </div>
 <?php include "../block/footer.php"; ?>

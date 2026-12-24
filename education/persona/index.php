@@ -16,7 +16,7 @@
 	$month = pz::rows("select m.id, m.date, m.title, (select 1 from pz_checkin c where c.meeting_id = m.id and c.user_id = '$uid') att
 		from pz_meeting m where date_format(m.date, '%Y-%m') = '$mon' order by m.date");
 	$m_past = 0; $m_came = 0;
-	foreach ($month as $m) { if ($m['date'] <= $t) $m_past++; if ($m['att']) $m_came++; }
+	foreach ($month as $m) { if ($m['date'] < $t || $m['att']) $m_past++; if ($m['att']) $m_came++; } // бүгінгісі тіркелсе ғана есептеледі
 
 	// Өткен кездесу
 	$last = pz::row("select * from pz_meeting where date < '$t' order by date desc, time desc limit 1");
@@ -41,7 +41,7 @@
 <div class="pz">
 	<div class="pz_top">
 		<span class="pz_k"><?=e($S['tagline'])?></span>
-		<h1 class="pz_h1"><?=$hello?>, <?=e($me['name'])?></h1>
+		<h1 class="pz_h1">Сәлем, <?=e($me['name'])?></h1>
 	</div>
 
 	<?php if ($next): ?>
@@ -83,7 +83,7 @@
 		<?php if (count($month)): ?>
 			<div class="pz_dots">
 				<?php foreach ($month as $m): ?>
-					<span class="pz_dot <?=($m['att'] ? 'pz_dot_on' : ($m['date'] <= $t ? 'pz_dot_miss' : ''))?>" title="<?=e(pz::d($m['date']).' · '.$m['title'])?>"></span>
+					<span class="pz_dot <?=($m['att'] ? 'pz_dot_on' : ($m['date'] < $t ? 'pz_dot_miss' : ''))?>" title="<?=e(pz::d($m['date']).' · '.$m['title'])?>"></span>
 				<?php endforeach ?>
 			</div>
 			<p class="pz_p">Осы айда <?=$m_past?> кездесудің <?=$m_came?>-іне келдіңіз</p>
@@ -108,13 +108,13 @@
 					<a class="pz_btn pz_btn_l" href="/education/persona/album.php?id=<?=$lid?>&mine=1">Менің суреттерім · <?=$l_mine?></a>
 				</div>
 			<?php endif ?>
-			<?php if ($last['takeaway']): ?><blockquote class="pz_q"><?=e($last['takeaway'])?><?php if ($last['speaker']): ?><span>— <?=e($last['speaker'])?></span><?php endif ?></blockquote><?php endif ?>
+			<?php if ($last['takeaway']): ?><blockquote class="pz_q"><?=e($last['takeaway'])?><?php if ($last['speaker']): ?><span><?=e($last['speaker'])?></span><?php endif ?></blockquote><?php endif ?>
 		</div>
 
 		<?php if (count($l_people)): ?>
 			<div class="pz_card">
 				<span class="pz_k">Сол кеште кіммен таныстыңыз?</span>
-				<p class="pz_p">Белгілегендеріңіз «Менің байланыстарым» тізіміне сақталады.</p>
+				<p class="pz_p">Белгілегендеріңіз «Менің байланыстарым» тізіміне сақталады</p>
 				<div class="pz_met">
 					<?php foreach ($l_people as $p): ?>
 						<button class="pz_metb <?=($p['met'] ? 'on' : '')?>" data-met="<?=(int)$p['id']?>" data-v="<?=($p['met'] ? 0 : 1)?>">

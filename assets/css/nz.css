@@ -1,0 +1,157 @@
+/* Нәзік Persona — бір дизайн жүйесі (барлық беттерге соңғы болып қосылады).
+   .nz_res — резидент (ТЗ 7: қою шарап-қара, алтын фольга, Cormorant + Montserrat)
+   .nz_cur — куратор панелі (ашық, қарапайым, жұмысқа ыңғайлы) */
+body {
+	--nz-serif: 'Cormorant Garamond', Georgia, serif;
+	--nz-sans: 'Montserrat', Arial, sans-serif;
+	--nz-foil: linear-gradient(135deg, #F6E2B5, #D8B27A 45%, #A97A43);
+	--nz-r: 12px;
+	--nz-top: 60px;
+}
+body.nz_res {
+	--nz-bg: #160A0B; --nz-surf: rgba(255,236,214,.045); --nz-surf2: rgba(255,236,214,.08);
+	--nz-line: rgba(216,178,122,.16); --nz-line-s: rgba(216,178,122,.38);
+	--nz-ink: #F5EBDD; --nz-muted: #B99E8E; --nz-gold: #D8B27A; --nz-gold-a: rgba(216,178,122,.12);
+	--nz-wine: #4A1111; --nz-ok: #9CC59E; --nz-bad: #E39A8E; --nz-shadow: 0 10px 30px rgba(0,0,0,.25);
+	--nz-top-bg: rgba(22,10,11,.86); --nz-tab-bg: rgba(22,10,11,.94); --nz-pop: #24100F;
+	/* ескі стильдер осы айнымалыларға бағынады */
+	--ag-bg: #160A0B; --ag-panel: rgba(255,236,214,.045); --ag-ink: #F5EBDD; --ag-muted: #B99E8E;
+	--ag-line: rgba(216,178,122,.16); --ag-gold: #D8B27A; --ag-soft: rgba(216,178,122,.12); --ag-dark: #0f0607;
+	--ag-serif: var(--nz-serif); --ag-sans: var(--nz-sans);
+	background: #160A0B; color: #F5EBDD;
+}
+body.nz_cur {
+	--nz-bg: #F6F3F0; --nz-surf: #fff; --nz-surf2: #F3EEEA;
+	--nz-line: rgba(36,22,22,.09); --nz-line-s: rgba(36,22,22,.18);
+	--nz-ink: #241616; --nz-muted: #78655F; --nz-gold: #4A1111; --nz-gold-a: rgba(74,17,17,.07);
+	--nz-wine: #4A1111; --nz-ok: #2F6B3F; --nz-bad: #B0413A; --nz-shadow: none;
+	--nz-top-bg: rgba(255,255,255,.92); --nz-tab-bg: rgba(255,255,255,.96); --nz-pop: #fff;
+	--ag-bg: #F6F3F0; --ag-panel: #fff; --ag-ink: #241616; --ag-muted: #78655F;
+	--ag-line: rgba(36,22,22,.09); --ag-gold: #4A1111; --ag-soft: #F3EEEA; --ag-dark: #241616;
+	--ag-serif: var(--nz-serif); --ag-sans: var(--nz-sans);
+	background: #F6F3F0; color: #241616;
+}
+body.nz_res, body.nz_cur { font-family: var(--nz-sans); -webkit-font-smoothing: antialiased; }
+body.nz_res .app, body.nz_cur .app, body .nz_app { background: var(--nz-bg) !important; padding-left: 0 !important; min-height: 100vh; }
+.nz_res ::selection { background: rgba(216,178,122,.35); }
+
+/* ---------- Үстіңгі жолақ ---------- */
+.nz_top { position: sticky; top: 0; z-index: 900; background: var(--nz-top-bg); backdrop-filter: saturate(1.2) blur(12px); -webkit-backdrop-filter: saturate(1.2) blur(12px); border-bottom: 1px solid var(--nz-line); padding-top: env(safe-area-inset-top); }
+.nz_top_c { max-width: 1180px; height: var(--nz-top); margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 16px; }
+.nz_brand { display: flex; flex-direction: column; font: 500 20px/1 var(--nz-serif); color: var(--nz-ink); text-decoration: none; white-space: nowrap; }
+.nz_res .nz_brand { background: var(--nz-foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nz_brand small { font: 400 11px var(--nz-sans); color: var(--nz-muted); margin-top: 4px; -webkit-text-fill-color: var(--nz-muted); }
+.nz_nav { display: none; gap: 4px; margin-left: 8px; flex: 1; min-width: 0; }
+.nz_nav a { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 10px; color: var(--nz-muted); font-size: 14px; text-decoration: none; white-space: nowrap; transition: background-color .15s, color .15s; }
+.nz_nav a:hover { color: var(--nz-ink); background: var(--nz-surf2); }
+.nz_nav a.on { color: var(--nz-ink); background: var(--nz-gold-a); }
+.nz_res .nz_nav a.on { color: var(--nz-gold); }
+.nz_lang { display: flex; margin-left: auto; border: 1px solid var(--nz-line); border-radius: 10px; padding: 2px; }
+.nz_lang a { padding: 4px 8px; border-radius: 8px; font-size: 12px; color: var(--nz-muted); text-decoration: none; }
+.nz_lang a.on { background: var(--nz-gold-a); color: var(--nz-ink); }
+.nz_me { position: relative; }
+.nz_me summary { list-style: none; cursor: pointer; display: block; }
+.nz_me summary::-webkit-details-marker { display: none; }
+.nz_av { width: 36px; height: 36px; border-radius: 50%; background: var(--nz-surf2) center/cover no-repeat; border: 1px solid var(--nz-line-s); display: flex; align-items: center; justify-content: center; color: var(--nz-muted); font-size: 14px; }
+.nz_menu { position: absolute; right: 0; top: calc(100% + 8px); width: 260px; background: var(--nz-pop); border: 1px solid var(--nz-line-s); border-radius: 14px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+.nz_menu_h { padding: 10px 12px 12px; border-bottom: 1px solid var(--nz-line); margin-bottom: 4px; }
+.nz_menu_h b { display: block; font-weight: 500; font-size: 14px; color: var(--nz-ink); }
+.nz_menu_h small { font-size: 12px; color: var(--nz-muted); }
+.nz_menu a, .nz_menu button { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 10px; border: 0; background: none; font: 14px var(--nz-sans); color: var(--nz-ink); text-decoration: none; cursor: pointer; text-align: left; }
+.nz_menu a:hover, .nz_menu button:hover { background: var(--nz-surf2); }
+.nz_menu i { width: 18px; text-align: center; color: var(--nz-muted); }
+
+/* ---------- Төменгі таб-жолақ (телефон) ---------- */
+.nz_tab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex; background: var(--nz-tab-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--nz-line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.nz_tab a, .nz_tab button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 0; background: none; color: var(--nz-muted); text-decoration: none; font: 500 10.5px var(--nz-sans); border-radius: 10px; cursor: pointer; }
+.nz_tab i { font-size: 19px; height: 22px; display: flex; align-items: center; }
+.nz_tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nz_tab .on { color: var(--nz-gold); }
+.nz_tab .on i { font-weight: 400; }
+@media (min-width: 1000px) {
+	.nz_nav { display: flex; }
+	.nz_tab { display: none; }
+}
+@media (max-width: 999px) {
+	body.nz_res .app, body.nz_cur .app { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+	.nz_brand small { display: none; }
+}
+@media (max-width: 380px) { .nz_lang a { padding: 4px 6px; } .nz_top_c { gap: 10px; } }
+
+/* ескі навигация мен тақырып жолағын жасыру */
+body.nz_res .header, body.nz_cur .header, body.nz_res .pmenu, body.nz_cur .pmenu, body.nz_res .agmb, body.nz_cur .ub1_l { display: none !important; }
+body.nz_res .uhead, body.nz_cur .uhead { position: static; display: flex; align-items: center; gap: 12px; max-width: 1180px; margin: 0 auto; padding: 20px 16px 0; height: auto; background: none; border: 0; box-shadow: none; }
+body.nz_res .uhead_c, body.nz_cur .uhead_c { font: 500 26px/1.15 var(--nz-serif); color: var(--nz-ink); margin: 0; }
+body.nz_res .uhead .cuser_i, body.nz_cur .uhead .cuser_i { display: none; }
+body.nz_res .uhead_lb, body.nz_cur .uhead_lb { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--nz-line); color: var(--nz-ink); }
+
+/* ---------- Ортақ компоненттер ---------- */
+.nz_btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--nz-r); border: 1px solid transparent; background: var(--nz-gold); color: #fff; font: 500 14px var(--nz-sans); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s, filter .15s; }
+.nz_res .nz_btn { background: var(--nz-foil); color: #2a1408; }
+.nz_btn:hover { filter: brightness(1.08); }
+.nz_btn_l { background: transparent !important; color: var(--nz-gold) !important; border-color: var(--nz-line-s); }
+.nz_btn_l:hover { background: var(--nz-gold-a) !important; filter: none; }
+.nz_btn_r { background: var(--nz-bad) !important; color: #fff !important; }
+.nz_btn:focus-visible, .nz_lang a:focus-visible, .nz_nav a:focus-visible, .nz_tab a:focus-visible, .nz_menu a:focus-visible, .nz_menu button:focus-visible { outline: 2px solid var(--nz-gold); outline-offset: 2px; }
+
+/* Файл таңдау (nz.js әр input[type=file]-ді осыған орайды) */
+.nz_file { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nz_file input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.nz_file_b { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--nz-r); border: 1px dashed var(--nz-line-s); color: var(--nz-ink); font: 500 14px var(--nz-sans); cursor: pointer; background: var(--nz-surf); }
+.nz_file_b:hover { border-color: var(--nz-gold); }
+.nz_file_n { font-size: 13px; color: var(--nz-muted); }
+
+/* Растау терезесі (data-confirm) */
+.nz_dlg { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20,8,8,.5); }
+.nz_dlg[hidden] { display: none; }
+.nz_dlg_b { width: 100%; max-width: 380px; background: var(--nz-pop); border: 1px solid var(--nz-line); border-radius: 16px; padding: 20px; color: var(--nz-ink); }
+.nz_dlg_b p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+.nz_dlg_a { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 600px) { .nz_dlg { align-items: flex-end; padding: 0; } .nz_dlg_b { max-width: none; border-radius: 18px 18px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); } .nz_dlg_a .nz_btn { flex: 1; } }
+
+/* Аккаунт терезесі мен хабарлама тақырыпқа бағынады */
+.nz_res .acc_pop_c { background: var(--nz-pop); color: var(--nz-ink); border: 1px solid var(--nz-line-s); }
+.nz_res .acc_f input { background: var(--nz-surf); color: var(--nz-ink); border-color: var(--nz-line-s); }
+.nz_res .acc_btn { background: var(--nz-foil); color: #2a1408; }
+.nz_res .acc_ph { color: var(--nz-gold); }
+.nz_res .acc_x { color: var(--nz-muted); }
+.nz_res .acc_note, .nz_res .acc_f { color: var(--nz-muted); }
+.nz_cur .acc_btn { background: var(--nz-gold); }
+@media (max-width: 600px) { .acc_pop { align-items: flex-end; padding: 0; } .acc_pop_c { max-width: none; border-radius: 18px 18px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
+
+/* ---------- Ескі курс беттерін жүйеге келтіру ---------- */
+.nz_res .bl_c, .nz_cur .bl_c { max-width: 1180px; }
+.nz_res .btn, .nz_cur .btn { border-radius: var(--nz-r) !important; font: 500 14px var(--nz-sans) !important; min-height: 40px; box-shadow: none !important; text-transform: none !important; letter-spacing: 0 !important; }
+.nz_cur .btn:not(.btn_cl):not(.btn_dd2):not(.btn_back) { background: var(--nz-gold); color: #fff; }
+.nz_res .btn:not(.btn_cl):not(.btn_dd2):not(.btn_back) { background: var(--nz-foil); color: #2a1408; }
+.nz_res .btn_cl, .nz_cur .btn_cl, .nz_res .btn_dd2, .nz_cur .btn_dd2 { background: var(--nz-surf2) !important; color: var(--nz-ink) !important; }
+.nz_res .form_txt, .nz_res .form_im_txt, .nz_cur .form_txt, .nz_cur .form_im_txt,
+.nz_res .form_im select, .nz_cur .form_im select, .nz_res .form_im textarea, .nz_cur .form_im textarea { background: var(--nz-surf) !important; border: 1px solid var(--nz-line-s) !important; border-radius: 10px !important; color: var(--nz-ink) !important; font: 14px var(--nz-sans) !important; }
+.nz_res .form_span, .nz_cur .form_span { color: var(--nz-muted) !important; font-size: 13px !important; }
+.nz_res .pop_bl_c, .nz_cur .pop_bl_c { background: var(--nz-pop) !important; color: var(--nz-ink); }
+.nz_res .head_c h4, .nz_res .head_c h5, .nz_cur .head_c h4, .nz_cur .head_c h5 { font-family: var(--nz-serif) !important; font-weight: 500 !important; color: var(--nz-ink); }
+.nz_res h1, .nz_res h2, .nz_res h3, .nz_res h4 { color: var(--nz-ink); }
+.nz_res .bl_mess_sam, .nz_cur .bl_mess_sam { border-radius: 12px; font-family: var(--nz-sans); }
+
+/* Дыбыссыз режим: қозғалысты азайту */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+body .nz_app { padding-top: 0 !important; margin-top: 0 !important; }
+.nz_app:has(.pz) > .uhead, .nz_app:has(.pa) > .uhead { display: none !important; }
+
+/* ---------- Кіру беті және ескірген сілтеме ---------- */
+.nz_sign { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 32px 20px; background: radial-gradient(120% 80% at 50% 0%, #2a1212 0%, #160A0B 60%); color: #F5EBDD; font-family: var(--nz-sans); }
+.nz_sign_c { width: 100%; max-width: 360px; text-align: center; }
+.nz_sign_logo { font: 500 44px/1 var(--nz-serif); background: var(--nz-foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nz_sign_lead { color: #B99E8E; font-size: 15px; line-height: 1.6; margin: 16px 0 28px; }
+.nz_sign_alt { text-align: left; border: 1px solid rgba(216,178,122,.22); border-radius: 14px; padding: 4px 16px; background: rgba(255,236,214,.04); }
+.nz_sign_alt summary { cursor: pointer; padding: 12px 0; font-size: 14px; color: #D8B27A; list-style: none; }
+.nz_sign_alt summary::-webkit-details-marker { display: none; }
+.nz_sign_f { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 16px; }
+.nz_sign_f label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #B99E8E; }
+.nz_sign_f input { height: 46px; border-radius: 12px; border: 1px solid rgba(216,178,122,.3); background: rgba(255,236,214,.05); color: #F5EBDD; padding: 0 14px; font: 15px var(--nz-sans); }
+.nz_sign_f input:focus { outline: 2px solid rgba(216,178,122,.5); outline-offset: 1px; }
+.nz_sign_f .nz_btn { height: 46px; background: var(--nz-foil); color: #2a1408; }
+.nz_sign_err { margin: 0; color: #E39A8E; font-size: 13px; }
+.nz_sign_help { color: #8f7a6f; font-size: 13px; margin-top: 24px; }
+.nz_sign_help a { color: #D8B27A; }
+.nz_sign .nz_lang { display: inline-flex; margin: 0 auto 28px; }

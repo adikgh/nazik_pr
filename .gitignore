@@ -4,6 +4,3 @@
 !/assets/uploads/*/.gitkeep
 /logs/*
 !/logs/.htaccess
-
-# Резиденттердің жеке деректері (репо ашық)
-/sql/003_nazik_seed.sql

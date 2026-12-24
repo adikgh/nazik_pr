@@ -24,7 +24,7 @@
 		'mheader' => false,
 	];
 	$scss = ['norm', 'admin/main', 'aigul', 'aigul_admin'];
-	$sjs = ['norm', 'admin/main'];
+	$sjs = ['norm', 'admin/main', 'acc', 'nz'];
 	$css = []; $js = [];
 
 	// Қорғау: админ құқығы жоқ адам админ панельдің ешбір бетін (get.php-ді де) аша алмайды

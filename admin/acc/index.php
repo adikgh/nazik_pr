@@ -1,4 +1,4 @@
-<?php include "../../config/core_admin.php";
+<?php include "../../config/core_admin.php"; go('/admin/persona/'); // nz-redirect: бұл бет Nazik-те қолданылмайды
 
 	// Қолданушыны тексеру
 	if (!$user_id) go('/admin/');

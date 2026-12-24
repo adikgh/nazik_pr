@@ -8,4 +8,4 @@
 </body>
 </html>
 
-	<?php include "modal.php"; ?>
+	<?php include __DIR__."/modal.php"; ?>

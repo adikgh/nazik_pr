@@ -52,7 +52,7 @@
                      </div>
                      <div class="menu_ci ">
                         <div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-                        <div class="menu_cih">Оқушыны өшіру</div>
+                        <div class="menu_cih">Резидентті өшіру</div>
                      </div>
                   </div>
                </div>

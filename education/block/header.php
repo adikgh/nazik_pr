@@ -7,8 +7,8 @@
 	<?php include dirname(__FILE__).'/../../block/link.php'; ?>
 
 </head>
-<body id="body" class="body">
+<body id="body" class="body <?=(!empty($user_right) ? 'nz_cur' : 'nz_res')?>">
 
 	<?php // include "preloader.php"; ?>
 	
-	<?php include "menu.php"; ?>
+	<?php include __DIR__."/menu.php"; ?>

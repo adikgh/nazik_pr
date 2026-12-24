@@ -121,7 +121,7 @@
 		<div class="pop_bl_a company_edit_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h5>Бағдарлама баптауы</h5>
+				<h5>Курс баптауы</h5>
 				<div class="btn btn_dd2 company_edit_back"><i class="fal fa-times"></i></div>
 			</div>
 			<div class="pop_bl_cl">
@@ -172,4 +172,4 @@
 			</div>
 		</div>
 	</div>
-<?php endif ?>
+<?php endif ?><?php include __DIR__."/../../block/acc_modal.php"; ?>

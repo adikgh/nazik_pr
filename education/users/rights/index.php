@@ -53,7 +53,7 @@
 				<div class="ucours_tm ucours_tm_btn">
 					<button class="btn btn_cm add_user_btn">
 						<i class="fal fa-user-plus"></i>
-						<span>Оқушы қосу</span>
+						<span>Резидент қосу</span>
 					</button>
 				</div>
 				<div class="ucours_tm">
@@ -156,7 +156,7 @@
 									</div>
 									<div class="menu_ci " data-id="<?=$user_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-										<div class="menu_cih">Оқушыны өшіру</div>
+										<div class="menu_cih">Резидентті өшіру</div>
 									</div>
 								</div>
 							</div>

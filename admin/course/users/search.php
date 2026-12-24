@@ -59,7 +59,7 @@
                   <div class="menu_c uc_uibs">
                      <div class="menu_ci cursor_none">
                         <div class="menu_cin"><i class="fal fa-calendar-alt"></i></div>
-                        <div class="menu_cih">Доступ уақыты</div>
+                        <div class="menu_cih">Қолжетімділік мерзімі</div>
                      </div>
                      <div class="menu_ci sms_send">
                         <div class="menu_cin"><i class="fal fa-paper-plane"></i></div>
@@ -67,7 +67,7 @@
                      </div>
                      <div class="menu_ci uc_uib_del user_del">
                         <div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-                        <div class="menu_cih">Оқушыны өшіру</div>
+                        <div class="menu_cih">Резидентті өшіру</div>
                      </div>
                   </div>
                </div>

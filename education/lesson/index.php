@@ -115,7 +115,7 @@
 						<?php if ($autor): ?>
 							<div class="ls_au">
 								<span class="lazy_img" data-src="/assets/uploads/users/<?=e($autor['logo'])?>"><?=mb_substr($autor['name'], 0, 1)?></span>
-								<div><b><?=e($autor['name'].' '.$autor['surname'])?></b><small>Психосоматолог, психолог</small></div>
+								<div><b><?=e($autor['name'].' '.$autor['surname'])?></b><small>Куратор</small></div>
 							</div>
 						<?php endif ?>
 

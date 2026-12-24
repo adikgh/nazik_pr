@@ -131,7 +131,7 @@
 						</div>
 	
 						<div class="uitemci_tt">
-							<span>Доступ:</span>
+							<span>Қолжетімділік:</span>
 							<?php if ($buy_d['ins_dt'] != null && $buy_d['end_dt'] != null):?>
 								<?php $result = intval((strtotime($buy_d['end_dt']) - strtotime(date("d.m.Y"))) / (60*60*24)); ?>
 								<?php $result2 = intval((strtotime($buy_d['end_dt']) - strtotime($buy_d['ins_dt'])) / (60*60*24)); ?>
