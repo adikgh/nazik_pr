@@ -1,0 +1,129 @@
+<?php include "inc.php";
+	$id = (int)@$_GET['id'];
+	$m = pz::row("select * from pz_meeting where id = '$id'");
+	if (!$m) go('/admin/persona/');
+	$back = 'meeting.php?id='.$id;
+
+	if ($is_post) {
+		$a = @$_POST['a'];
+		if ($a == 'save') {
+			$date = pz_in('date');
+			if (preg_match('~^\d{4}-\d{2}-\d{2}$~', $date) && trim(pz_in('title')) !== '') {
+				$kind = isset(pz::KIND[pz_in('kind')]) ? pz_in('kind') : 'speaker';
+				$code = preg_replace('~\D~', '', pz_in('code')); if (strlen($code) != 4) $code = $m['code'];
+				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."' where id = '$id'");
+				pz_flash('Сақталды');
+			} else pz_flash('Күн мен тақырып міндетті');
+		}
+		if ($a == 'newcode') { db::query("update pz_meeting set code = '".pz::code()."' where id = '$id'"); pz_flash('Жаңа код жасалды'); }
+		// Қолмен белгілеу: мөр береді немесе алады
+		if ($a == 'att') {
+			$uid = (int)@$_POST['uid'];
+			if (pz::n("select count(*) from user where id = '$uid' and `right` is null")) {
+				if (@$_POST['v']) db::query("insert ignore into pz_checkin (meeting_id, user_id, at) values ('$id', '$uid', now())");
+				else db::query("delete from pz_checkin where meeting_id = '$id' and user_id = '$uid'");
+			}
+			go($back.'#att');
+		}
+		if ($a == 'upload' && !empty($_FILES['ph'])) {
+			$ok = 0; $f = $_FILES['ph'];
+			for ($i = 0; $i < count((array)$f['tmp_name']); $i++) {
+				if ($f['error'][$i] !== UPLOAD_ERR_OK) continue;
+				$name = pz::save_upload($f['tmp_name'][$i], pz::upload_dir(), 'm'.$id);
+				if ($name) { db::query("insert into pz_photo (meeting_id, file) values ('$id', '".db::esc($name)."')"); $ok++; }
+			}
+			pz_flash($ok.' фото жүктелді'); go($back.'#ph');
+		}
+		if ($a == 'tag') {
+			$pid = (int)@$_POST['pid'];
+			if (pz::n("select count(*) from pz_photo where id = '$pid' and meeting_id = '$id'")) {
+				db::query("delete from pz_photo_tag where photo_id = '$pid'");
+				foreach ((array)@$_POST['u'] as $u) { $u = (int)$u; if ($u) db::query("insert ignore into pz_photo_tag (photo_id, user_id) values ('$pid', '$u')"); }
+			}
+			go($back.'#p'.$pid);
+		}
+		if ($a == 'delph') {
+			$pid = (int)@$_POST['pid'];
+			$p = pz::row("select file from pz_photo where id = '$pid' and meeting_id = '$id'");
+			if ($p) { db::query("delete from pz_photo where id = '$pid'"); if (preg_match('~^[\w.-]+$~', $p['file'])) @unlink(pz::upload_dir().'/'.$p['file']); }
+			go($back.'#ph');
+		}
+		if ($a == 'del' && @$_POST['sure'] == 'иә') {
+			foreach (pz::rows("select file from pz_photo where meeting_id = '$id'") as $p) if (preg_match('~^[\w.-]+$~', $p['file'])) @unlink(pz::upload_dir().'/'.$p['file']);
+			db::query("delete from pz_meeting where id = '$id'"); pz_flash('Кездесу өшірілді'); go('/admin/persona/');
+		}
+		go($back);
+	}
+
+	$res = pz::rows("select u.id, u.name, u.surname, u.img, (select 1 from pz_checkin c where c.meeting_id = '$id' and c.user_id = u.id) came, (select 1 from pz_rsvp r where r.meeting_id = '$id' and r.user_id = u.id) going from user u where u.`right` is null and u.locked is null order by u.name");
+	$ph = pz::rows("select * from pz_photo where meeting_id = '$id' order by id");
+	$tags = []; foreach (pz::rows("select t.photo_id, t.user_id from pz_photo_tag t join pz_photo p on p.id = t.photo_id where p.meeting_id = '$id'") as $r) $tags[$r['photo_id']][$r['user_id']] = 1;
+	$came = 0; foreach ($res as $r) if ($r['came']) $came++;
+?>
+<?php include "../block/header.php"; ?>
+<div class="pa">
+	<a class="pa_back" href="/admin/persona/">← Кездесулер</a>
+	<h1 class="pa_h"><?=e($m['title'])?></h1>
+	<?=pz_flash()?>
+	<div class="pa_codebox">
+		<div><span>Тіркелу коды</span><b><?=e($m['code'])?></b><small>Тек <?=e(pz::d($m['date']))?> күні жарамды</small></div>
+		<a class="pa_btn" target="_blank" href="code.php?id=<?=$id?>">Толық экранда көрсету</a>
+		<form method="post"><input type="hidden" name="a" value="newcode"><button class="pa_btn pa_btn_l">Жаңа код</button></form>
+	</div>
+
+	<form method="post" class="pa_card pa_form">
+		<input type="hidden" name="a" value="save">
+		<label>Күні<input type="date" name="date" required value="<?=e($m['date'])?>"></label>
+		<label>Уақыты<input type="time" name="time" value="<?=e($m['time'])?>"></label>
+		<label>Түрі<select name="kind"><?php foreach (pz::KIND as $k => $v): ?><option value="<?=$k?>" <?=($m['kind'] == $k ? 'selected' : '')?>><?=$v?></option><?php endforeach ?></select></label>
+		<label>Код<input name="code" maxlength="4" inputmode="numeric" value="<?=e($m['code'])?>"></label>
+		<label class="w">Тақырыбы<input name="title" required maxlength="255" value="<?=e($m['title'])?>"></label>
+		<label>Спикер<input name="speaker" maxlength="255" value="<?=e($m['speaker'])?>"></label>
+		<label>Орны<input name="place" maxlength="255" value="<?=e($m['place'])?>"></label>
+		<label class="w">Кездесудің басты ойы (резиденттерге цитата ретінде көрінеді)<textarea name="takeaway" rows="3"><?=e($m['takeaway'])?></textarea></label>
+		<button class="pa_btn">Сақтау</button>
+	</form>
+
+	<div class="pa_card" id="att">
+		<h3>Қатысу · <?=$came?> / <?=count($res)?></h3>
+		<p class="pa_mut">Код енгізе алмағандарды қолмен белгілеңіз: белгі мөр береді, алып тастау мөрді алады.</p>
+		<div class="pa_att">
+			<?php foreach ($res as $r): ?>
+				<form method="post" class="pa_atti <?=($r['came'] ? 'on' : '')?>">
+					<input type="hidden" name="a" value="att"><input type="hidden" name="uid" value="<?=(int)$r['id']?>"><input type="hidden" name="v" value="<?=($r['came'] ? 0 : 1)?>">
+					<button><?=pz::av($r)?><span><?=pz::name($r)?><small><?=($r['came'] ? 'келді ✓' : ($r['going'] ? 'барамын деген' : ''))?></small></span></button>
+				</form>
+			<?php endforeach ?>
+		</div>
+	</div>
+
+	<div class="pa_card" id="ph">
+		<h3>Фото · <?=count($ph)?></h3>
+		<form method="post" enctype="multipart/form-data" class="pa_up">
+			<input type="hidden" name="a" value="upload">
+			<input type="file" name="ph[]" accept="image/jpeg,image/png,image/webp" multiple required>
+			<button class="pa_btn">Жүктеу</button>
+		</form>
+		<p class="pa_mut">Бірнеше фото бірден таңдауға болады (JPG/PNG/WEBP, 12 МБ дейін). Фотодағы резиденттерді белгілесеңіз, олар «Менің суреттерім»-де көреді.</p>
+		<div class="pa_ph">
+			<?php foreach ($ph as $p): ?>
+				<div class="pa_phi" id="p<?=(int)$p['id']?>">
+					<a href="<?=e(pz::photo_url($p['file']))?>" target="_blank"><img src="<?=e(pz::photo_url($p['file']))?>" alt="" loading="lazy"></a>
+					<details><summary>Белгілеу (<?=count($tags[$p['id']] ?? [])?>)</summary>
+						<form method="post"><input type="hidden" name="a" value="tag"><input type="hidden" name="pid" value="<?=(int)$p['id']?>">
+							<div class="pa_tagl"><?php foreach ($res as $r): ?><label><input type="checkbox" name="u[]" value="<?=(int)$r['id']?>" <?=(isset($tags[$p['id']][$r['id']]) ? 'checked' : '')?>> <?=pz::name($r)?></label><?php endforeach ?></div>
+							<button class="pa_btn">Сақтау</button></form>
+					</details>
+					<form method="post" onsubmit="return confirm('Фотоны өшіру керек пе?')"><input type="hidden" name="a" value="delph"><input type="hidden" name="pid" value="<?=(int)$p['id']?>"><button class="pa_del">Өшіру</button></form>
+				</div>
+			<?php endforeach ?>
+		</div>
+	</div>
+
+	<form method="post" class="pa_card pa_danger">
+		<input type="hidden" name="a" value="del">
+		<span>Кездесуді толық өшіру (мөрлер мен фото да өшеді). Растау үшін «иә» деп жазыңыз:</span>
+		<input name="sure" maxlength="3" size="4"> <button class="pa_btn pa_btn_r">Өшіру</button>
+	</form>
+</div>
+<?php include "../block/footer.php"; ?>

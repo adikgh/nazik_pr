@@ -1,0 +1,50 @@
+// Nazik Persona клубы: резидент әрекеттері
+(function ($) {
+	var URL = '/education/persona/get.php';
+	function toast(t) { if (!t) return; var el = $('<div class="pz_toast"></div>').text(t).appendTo('body'); setTimeout(function () { el.fadeOut(300, function () { el.remove(); }); }, 2600); }
+	function post(d, ok) {
+		$.post(URL, d, function (r) { if (r && r.ok) ok(r); else toast(r && r.msg ? r.msg : 'Қате'); }, 'json').fail(function () { toast('Байланыс қатесі'); });
+	}
+
+	$(document).on('click', '[data-rsvp]', function () {
+		var b = $(this); post({ a: 'rsvp', id: b.data('rsvp'), v: b.attr('data-v') }, function () { location.reload(); });
+	});
+
+	$(document).on('click', '[data-checkin]', function () { $('#pzCode').prop('hidden', false); $('#pzCodeIn').val('').focus(); });
+	$(document).on('click', '[data-close]', function () { $(this).closest('.pz_modal').prop('hidden', true); });
+	$(document).on('input', '#pzCodeIn', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); if (this.value.length == 4) $('[data-sendcode]').trigger('click'); });
+	$(document).on('click', '[data-sendcode]', function () {
+		var b = $(this); if (b.prop('disabled')) return; b.prop('disabled', true);
+		$.post(URL, { a: 'checkin', code: $('#pzCodeIn').val() }, function (r) {
+			b.prop('disabled', false); toast(r.msg);
+			if (r.ok) setTimeout(function () { location.reload(); }, 1200); else $('#pzCodeIn').val('').focus();
+		}, 'json').fail(function () { b.prop('disabled', false); toast('Байланыс қатесі'); });
+	});
+
+	$(document).on('click', '[data-met]', function () {
+		var b = $(this), v = +b.attr('data-v');
+		post({ a: 'contact', id: b.data('met'), v: v }, function (r) {
+			b.attr('data-v', v ? 0 : 1).toggleClass('on', !!v);
+			if (b.hasClass('pz_btn')) b.toggleClass('pz_btn_done', !!v).toggleClass('pz_btn_l', !v).text(v ? 'Таныспыз ✓' : 'Кездесуде таныстым');
+			toast(r.msg);
+		});
+	});
+
+	$(document).on('click', '[data-sup]', function () {
+		var b = $(this); post({ a: 'support', id: b.data('sup') }, function (r) {
+			b.toggleClass('pz_btn_done', r.on).find('i').attr('class', (r.on ? 'fas' : 'fal') + ' fa-heart'); b.find('span').text(r.n);
+		});
+	});
+
+	$(document).on('click', '[data-confirm]', function () {
+		var ok = +$(this).data('confirm'), note = '';
+		if (!ok) { note = prompt('Нені түзету керек?') || ''; if (!note) return; }
+		post({ a: 'confirm', ok: ok, note: note }, function (r) { toast(r.msg); setTimeout(function () { location.reload(); }, 1000); });
+	});
+
+	$(document).on('click', '[data-lb]', function (e) {
+		e.preventDefault();
+		var lb = $('<div class="pz_lb"><img alt=""></div>').appendTo('body');
+		lb.find('img').attr('src', this.href); lb.on('click', function () { lb.remove(); });
+	});
+})(jQuery);

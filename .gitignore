@@ -1,0 +1,9 @@
+/config/db.php
+/config/db.php.bak
+/assets/uploads/*/*
+!/assets/uploads/*/.gitkeep
+/logs/*
+!/logs/.htaccess
+
+# Резиденттердің жеке деректері (репо ашық)
+/sql/003_nazik_seed.sql
