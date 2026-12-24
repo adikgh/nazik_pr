@@ -1,4 +1,6 @@
 <?php include "inc.php";
+	// Резиденттер каталогы резиденттерге жабық (2026-12-24). Куратор тізімі: /admin/persona/residents.php
+	go("/education/persona/");
 	// Резиденттер каталогы: іздеу, сала бойынша сүзгі, айдың резиденті
 	$q = trim(pz::in('q', $_GET)); $sec = trim(pz::in('s', $_GET));
 	$qe = db::esc($q); $se = db::esc($sec);

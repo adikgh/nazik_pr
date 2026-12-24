@@ -68,10 +68,9 @@
 	<?php endif ?>
 
 	<div class="pz_card"><span class="pz_k">Менің байланыстарым · <?=count($contacts)?></span>
-		<?php foreach ($contacts as $c): ?><a class="pz_who" href="profile.php?id=<?=(int)$c['id']?>"><?=pz::av($c)?><span><?=pz::name($c)?><small><?=e($c['business'])?></small></span></a><?php endforeach ?>
+		<?php foreach ($contacts as $c): ?><div class="pz_who"><?=pz::av($c)?><span><?=pz::name($c)?><small><?=e($c['business'])?></small></span></div><?php endforeach ?>
 		<?php if (!count($contacts)): ?><p class="pz_p pz_mut">Кездесуде танысқан резиденттерді белгілеңіз</p><?php endif ?>
 	</div>
-	<div class="pz_card"><span class="pz_k">Қолдау белгілері</span><div class="pz_goal_r"><b><?=$sup?></b><span>контентті қолдадыңыз</span></div></div>
 
 	<?php if (!$user_right): ?>
 	<div class="pz_card" id="mycard"><span class="pz_k">Менің визиткам</span>

@@ -40,8 +40,10 @@
 			db::query("insert into pz_setting (k, v) values ('$k', '$v') on duplicate key update v = values(v)");
 		}
 
-		// резиденттер саны (кураторлар есептелмейді)
-		public static function members() { return self::n("select count(*) from user where `right` is null and locked is null"); }
+		// Сынақ аккаунттары клуб санына және орташа пайызға кірмейді
+		const TEST_PHONES = "'87000000091', '87000000092'";
+		// резиденттер саны (кураторлар мен сынақ аккаунты есептелмейді)
+		public static function members() { return self::n("select count(*) from user where `right` is null and locked is null and coalesce(phone, '') not in (".self::TEST_PHONES.")"); }
 
 		// Айдағы орташа қатысу: тіркелулер ÷ (өткен кездесу × резидент) × 100
 		public static function month($t = null) {
@@ -50,7 +52,7 @@
 			$mem = self::members(); $pct = 0;
 			if ($past && $mem) {
 				$c = self::n("select count(*) from pz_checkin c join user u on u.id = c.user_id join pz_meeting m on m.id = c.meeting_id
-					where u.`right` is null and date_format(m.date, '%Y-%m') = '$m' and m.date <= '$t'");
+					where u.`right` is null and coalesce(u.phone, '') not in (".self::TEST_PHONES.") and date_format(m.date, '%Y-%m') = '$m' and m.date <= '$t'");
 				$pct = (int)round($c / ($past * $mem) * 100);
 			}
 			return ['past' => $past, 'percent' => $pct];
@@ -98,6 +100,8 @@
 		// Құрастырылған беттер үшін кестелер (бір рет жасалады, sql/005_pages.sql-пен бірдей)
 		public static function ensure() {
 			static $done = false; if ($done) return; $done = true;
+			if (!self::n("select count(*) from information_schema.tables where table_schema = database() and table_name = 'pz_video'"))
+				db::query("create table if not exists pz_video (id int not null auto_increment primary key, meeting_id int not null, title varchar(120) not null default '', url varchar(500) not null, ins_dt datetime default current_timestamp, key (meeting_id)) engine=InnoDB default charset=utf8mb4");
 			if (self::n("select count(*) from information_schema.tables where table_schema = database() and table_name = 'pz_page_open'")) return;
 			db::query("create table if not exists pz_page (id int not null auto_increment primary key, title varchar(60) not null, icon varchar(40) not null default 'fa-file-alt', blocks mediumtext, ins_dt datetime default current_timestamp) engine=InnoDB default charset=utf8mb4");
 			db::query("create table if not exists pz_page_open (page_id int not null, bkey varchar(16) not null, user_id int not null, at datetime default current_timestamp, primary key (page_id, bkey, user_id)) engine=InnoDB default charset=utf8mb4");
@@ -106,7 +110,6 @@
 		const BUILTIN = [
 			'home' => ['Кездесу', '/education/persona/', 'fa-calendar-star', 'pz_home'],
 			'my' => ['Оқу', '/education/my/', 'fa-graduation-cap', 'my'],
-			'res' => ['Резиденттер', '/education/persona/residents.php', 'fa-users', 'pz_res'],
 			'media' => ['Медиа', '/education/persona/media.php', 'fa-play-circle', 'pz_media'],
 			'pass' => ['Паспорт', '/education/persona/passport.php', 'fa-passport', 'pz_pass'],
 		];
@@ -124,6 +127,10 @@
 			$shown = 0; foreach ($out as $o) if ($o['show']) $shown++;
 			foreach (self::BUILTIN + $pages as $k => $b) if (!isset($seen[$k])) { $show = isset(self::BUILTIN[$k]) && $shown < 5; if ($show) $shown++; $out[] = ['k' => $k, 'label' => $b[0], 'url' => $b[1], 'icon' => $b[2], 'act' => $b[3], 'show' => $show]; }
 			return $all ? $out : array_values(array_filter($out, function ($o) { return $o['show']; }));
+		}
+		// YouTube сілтемесінен видео id (кірістіріп көрсету үшін), басқа сілтемеде бос
+		public static function yt($u) {
+			return preg_match('~^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})~i', (string)$u, $m) ? $m[1] : '';
 		}
 		// Беттегі батырма: тек https://, tel:, mailto: (javascript:, data: т.б. өтпейді)
 		public static function link_url($u) {
@@ -173,3 +180,4 @@
 		}
 		public static function upload_dir() { return dirname(__DIR__).'/assets/uploads/persona'; }
 	}
+	require_once __DIR__.'/gdrive.php';

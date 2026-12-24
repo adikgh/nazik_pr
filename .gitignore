@@ -1,4 +1,5 @@
 /config/db.php
+/config/db.live.php
 /config/db.php.bak
 /assets/uploads/*/*
 !/assets/uploads/*/.gitkeep

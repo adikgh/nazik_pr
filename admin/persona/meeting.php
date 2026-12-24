@@ -26,13 +26,13 @@
 			go($back.'#att');
 		}
 		if ($a == 'upload' && !empty($_FILES['ph'])) {
-			$ok = 0; $f = $_FILES['ph'];
+			$ok = 0; $okd = 0; $f = $_FILES['ph'];
 			for ($i = 0; $i < count((array)$f['tmp_name']); $i++) {
 				if ($f['error'][$i] !== UPLOAD_ERR_OK) continue;
 				$name = pz::save_upload($f['tmp_name'][$i], pz::upload_dir(), 'm'.$id);
-				if ($name) { db::query("insert into pz_photo (meeting_id, file) values ('$id', '".db::esc($name)."')"); $ok++; }
+				if ($name) { db::query("insert into pz_photo (meeting_id, file) values ('$id', '".db::esc($name)."')"); $ok++; if (gd::push($name, pz::upload_dir().'/'.$name, 'Кездесулер')) $okd++; }
 			}
-			pz_flash($ok.' фото жүктелді'); go($back.'#ph');
+			pz_flash($ok.' фото жүктелді'.(gd::on() ? ($okd == $ok ? ', Google Drive-та сақталды' : '. Drive-қа '.$okd.' фото ғана кетті, қалғаны хостингте тұр: «Google Drive» бетінде көшіре аласыз') : '')); go($back.'#ph');
 		}
 		if ($a == 'tag') {
 			$pid = (int)@$_POST['pid'];
@@ -42,14 +42,26 @@
 			}
 			go($back.'#p'.$pid);
 		}
+		if ($a == 'vid') {
+			$url = pz::link_url(pz_in('url'));
+			if (strpos($url, 'https://') !== 0) { pz_flash('Видеоға https:// сілтеме керек (YouTube, Google Drive, Instagram т.б.)'); go($back.'#vid'); }
+			db::query("insert into pz_video (meeting_id, title, url) values ('$id', '".db::esc(mb_substr(trim(pz_in('title')), 0, 120))."', '".db::esc($url)."')");
+			pz_flash('Видео қосылды'); go($back.'#vid');
+		}
+		if ($a == 'delvid') {
+			$v = pz::row("select url from pz_video where id = '".(int)@$_POST['vid']."' and meeting_id = '$id'");
+			if ($v && ($did = gd::link_id($v['url'])) && gd::on()) gd::delete_id($did);
+			db::query("delete from pz_video where id = '".(int)@$_POST['vid']."' and meeting_id = '$id'"); go($back.'#vid'); }
 		if ($a == 'delph') {
 			$pid = (int)@$_POST['pid'];
 			$p = pz::row("select file from pz_photo where id = '$pid' and meeting_id = '$id'");
-			if ($p) { db::query("delete from pz_photo where id = '$pid'"); if (preg_match('~^[\w.-]+$~', $p['file'])) @unlink(pz::upload_dir().'/'.$p['file']); }
+			if ($p) { db::query("delete from pz_photo where id = '$pid'"); if (preg_match('~^[\w.-]+$~', $p['file'])) { @unlink(pz::upload_dir().'/'.$p['file']); gd::remove($p['file']); } }
 			go($back.'#ph');
 		}
 		if ($a == 'del') {
-			foreach (pz::rows("select file from pz_photo where meeting_id = '$id'") as $p) if (preg_match('~^[\w.-]+$~', $p['file'])) @unlink(pz::upload_dir().'/'.$p['file']);
+			foreach (pz::rows("select file from pz_photo where meeting_id = '$id'") as $p) if (preg_match('~^[\w.-]+$~', $p['file'])) { @unlink(pz::upload_dir().'/'.$p['file']); gd::remove($p['file']); }
+			foreach (pz::rows("select url from pz_video where meeting_id = '$id'") as $v) if (($did = gd::link_id($v['url'])) && gd::on()) gd::delete_id($did);
+			db::query("delete from pz_video where meeting_id = '$id'");
 			db::query("delete from pz_meeting where id = '$id'"); pz_flash('Кездесу өшірілді'); go('/admin/persona/');
 		}
 		go($back);
@@ -57,6 +69,7 @@
 
 	$res = pz::rows("select u.id, u.name, u.surname, u.img, (select 1 from pz_checkin c where c.meeting_id = '$id' and c.user_id = u.id) came, (select 1 from pz_rsvp r where r.meeting_id = '$id' and r.user_id = u.id) going from user u where u.`right` is null and u.locked is null order by u.name");
 	$ph = pz::rows("select * from pz_photo where meeting_id = '$id' order by id");
+	pz::ensure(); $vids = pz::rows("select * from pz_video where meeting_id = '$id' order by id");
 	$tags = []; foreach (pz::rows("select t.photo_id, t.user_id from pz_photo_tag t join pz_photo p on p.id = t.photo_id where p.meeting_id = '$id'") as $r) $tags[$r['photo_id']][$r['user_id']] = 1;
 	$came = 0; foreach ($res as $r) if ($r['came']) $came++;
 ?>
@@ -120,8 +133,61 @@
 		</div>
 	</div>
 
+	<div class="pa_card" id="vid">
+		<h3>Видео · <?=count($vids)?></h3>
+		<form method="post" class="pa_form pa_vid_f">
+			<input type="hidden" name="a" value="vid">
+			<label>Атауы<input name="title" maxlength="120" placeholder="Мысалы, Спикердің сөзі"></label>
+			<label>Сілтеме<input name="url" type="url" required placeholder="https://youtu.be/..."></label>
+			<button class="pa_btn">Видео қосу</button>
+		</form>
+		<?php if (gd::on()): ?>
+		<div class="pa_vup" id="vup" data-meeting="<?=$id?>">
+			<label>Видео файлды Google Drive-қа жүктеу<input type="file" accept="video/*" id="vupF"></label>
+			<label>Атауы<input id="vupT" maxlength="120" placeholder="Мысалы, Спикердің сөзі"></label>
+			<button type="button" class="pa_btn" id="vupB">Жүктеу</button>
+			<progress id="vupP" max="100" value="0" hidden></progress>
+			<span class="pa_vup_m" id="vupM" role="status"></span>
+		</div>
+		<script>
+		(function () {
+			var box = document.getElementById('vup'), f = document.getElementById('vupF'), b = document.getElementById('vupB'), p = document.getElementById('vupP'), m = document.getElementById('vupM');
+			var T = window.nzt || function (s) { return s; };
+			function post(u, d) { var fd = new FormData(); for (var k in d) fd.append(k, d[k]); return fetch(u, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }); }
+			b.addEventListener('click', function () {
+				var file = f.files[0]; if (!file) { m.textContent = T('Видео файлды таңдаңыз'); return; }
+				var mime = file.type || 'video/mp4', mid = box.dataset.meeting;
+				b.disabled = true; m.textContent = T('Дайындалып жатыр...');
+				post('drive.php?vsession', { meeting: mid, name: file.name, mime: mime, size: file.size }).then(function (j) {
+					if (!j.ok) throw new Error(j.msg || 'Қате');
+					return new Promise(function (ok, no) {
+						var x = new XMLHttpRequest(); x.open('PUT', j.url); x.setRequestHeader('Content-Type', mime);
+						p.hidden = false;
+						x.upload.onprogress = function (e) { if (e.lengthComputable) { p.value = Math.round(e.loaded / e.total * 100); m.textContent = T('Жүктеліп жатыр') + ': ' + p.value + '%'; } };
+						x.onload = function () { if (x.status == 200 || x.status == 201) { try { ok(JSON.parse(x.responseText).id); } catch (e) { no(new Error('Drive')); } } else no(new Error('Drive ' + x.status)); };
+						x.onerror = function () { no(new Error(T('Байланыс қатесі. Қайта көріңіз'))); };
+						x.send(file);
+					});
+				}).then(function (id) {
+					m.textContent = T('Тексеріліп жатыр...');
+					return post('drive.php?vdone', { meeting: mid, id: id, title: document.getElementById('vupT').value });
+				}).then(function (j) {
+					if (!j.ok) throw new Error(j.msg || 'Қате');
+					location.hash = 'vid'; location.reload();
+				}).catch(function (e) { m.textContent = e.message; b.disabled = false; });
+			});
+		})();
+		</script>
+		<?php endif ?>
+		<p class="pa_mut"><?=(gd::on() ? 'Видео файл Google Drive-тағы «Nazik Persona / Видео» папкасына түседі және резиденттің альбомында ойнайды. Ол «сілтемесі бар адам көре алады» болып ашылады. YouTube не басқа сілтемені жоғарыдағы өріске қоюға да болады.' : 'Видеоны YouTube-қа «Сілтеме арқылы қолжетімді» (unlisted) етіп жүктеп, сілтемесін осында қойыңыз. YouTube видеосы резиденттің бетінде бірден ойнайды, басқа сілтеме (Google Drive, Instagram) батырма болып шығады. Видео файлды тікелей жүктеу үшін «Баптаулар ▸ Google Drive» қосыңыз.')?></p>
+		<?php foreach ($vids as $v): ?>
+			<div class="pa_row_a"><div><b><?=e($v['title'] !== '' ? $v['title'] : 'Видео')?></b><small><?=e($v['url'])?></small></div>
+				<form method="post" data-confirm="Бұл видео өшірілсін бе?"><input type="hidden" name="a" value="delvid"><input type="hidden" name="vid" value="<?=(int)$v['id']?>"><button class="pa_del">Өшіру</button></form></div>
+		<?php endforeach ?>
+	</div>
+
 	<div class="pa_card pa_danger">
-		<span>Кездесуді толық өшіру: мөрлері мен фотолары да өшеді</span>
+		<span>Кездесуді толық өшіру: мөрлері, фото мен видеолары да өшеді</span>
 		<form method="post" data-confirm="Кездесу толық өшірілсін бе? Мөрлер мен фотолар да өшеді, мұны қайтару мүмкін емес." data-yes="Өшіру"><input type="hidden" name="a" value="del"><button class="pa_btn pa_btn_r">Кездесуді өшіру</button></form>
 	</div>
 </div>

@@ -3,6 +3,12 @@
 
 	if (!file_exists(__DIR__.'/db.php')) exit('config/db.php табылмады: config/db.example.php файлын db.php деп көшіріп, толтырыңыз.');
 	require_once __DIR__.'/db.php';
+	// Хостингте (nazik.c / localhost емес) config/db.live.php баптаулары қолданылады
+	$_host = strtolower(preg_replace('~:\d+$~', '', isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : ''));
+	if (PHP_SAPI !== 'cli' && !in_array($_host, ['nazik.c', 'localhost', '127.0.0.1'], true) && file_exists(__DIR__.'/db.live.php')) {
+		require __DIR__.'/db.live.php';
+		$config = array_replace_recursive($config, $live);
+	}
 
 	// Қателерді экранға шығармай, logs/php-error.log файлына жазамыз (debug => true болса экранға шығады)
 	$_debug = !empty($config['debug']);

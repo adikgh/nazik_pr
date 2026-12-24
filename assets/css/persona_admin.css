@@ -135,3 +135,20 @@
 .pa_form .nz_file { align-self: flex-start; }
 .pa_kpi { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
 @media (max-width: 480px) { .pa_kpi b { font-size: 22px; } .pa_kpi div { padding: 12px; } }
+
+.pa_vid_f { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 10px; align-items: end; }
+@media (max-width: 640px) { .pa_vid_f { grid-template-columns: 1fr; } }
+.pa_row_a small { display: block; color: var(--nz-muted); font-size: 12px; word-break: break-all; }
+
+/* Google Drive беті */
+.pa_ok { color: #2F7A4B; font-weight: 500; }
+.pa_bad { color: #A33A3A; font-weight: 500; }
+.pa_btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pa_btn_l { background: transparent; color: var(--nz-wine, #4A1111); border: 1px solid currentColor; }
+.pa_steps { margin: 12px 0 0; padding-left: 20px; line-height: 1.6; }
+.pa_steps li { margin-bottom: 10px; }
+.pa_steps code, .pa_card code { display: inline-block; margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(74,17,17,.06); font-size: 12px; word-break: break-all; }
+details.pa_card > summary { cursor: pointer; }
+.pa_vup { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--nz-line); }
+.pa_vup progress { width: 100%; height: 8px; }
+.pa_vup_m { font-size: 13px; color: var(--nz-muted); }

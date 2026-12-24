@@ -11,7 +11,7 @@
 	if ($is_post) {
 		$a = @$_POST['a'];
 		if ($a == 'del') {
-			foreach ($blocks as $b) if (!empty($b['img']) && preg_match('~^[\w.-]+$~', $b['img'])) @unlink($dir.'/'.$b['img']);
+			foreach ($blocks as $b) if (!empty($b['img']) && preg_match('~^[\w.-]+$~', $b['img'])) { @unlink($dir.'/'.$b['img']); gd::remove('pages/'.$b['img']); }
 			db::query("delete from pz_page where id = '$id'"); db::query("delete from pz_page_open where page_id = '$id'");
 			pz_flash('Бет өшірілді'); go('pages.php');
 		}
@@ -28,7 +28,7 @@
 				$b['caption'] = $g('caption', 200);
 				if (!empty($_FILES['img']['tmp_name'][$i]) && $_FILES['img']['error'][$i] === UPLOAD_ERR_OK) {
 					$fn = pz::save_upload($_FILES['img']['tmp_name'][$i], $dir, 'pg'.$id, 1600);
-					if ($fn) { if (!empty($b['img']) && preg_match('~^[\w.-]+$~', $b['img'])) @unlink($dir.'/'.$b['img']); $b['img'] = $fn; } else pz_flash('Сурет қабылданбады (JPG, PNG немесе WEBP)');
+					if ($fn) { if (!empty($b['img']) && preg_match('~^[\w.-]+$~', $b['img'])) { @unlink($dir.'/'.$b['img']); gd::remove('pages/'.$b['img']); } $b['img'] = $fn; gd::push('pages/'.$fn, $dir.'/'.$fn, 'Беттер'); } else pz_flash('Сурет қабылданбады (JPG, PNG немесе WEBP)');
 				}
 			}
 			if (in_array($b['type'], ['button', 'lesson'])) {
@@ -48,7 +48,7 @@
 			$i = (int)$m[2];
 			if ($m[1] == 'up' && $i > 0) { $x = $blocks[$i - 1]; $blocks[$i - 1] = $blocks[$i]; $blocks[$i] = $x; }
 			if ($m[1] == 'down' && $i < count($blocks) - 1) { $x = $blocks[$i + 1]; $blocks[$i + 1] = $blocks[$i]; $blocks[$i] = $x; }
-			if ($m[1] == 'rm' && isset($blocks[$i])) { if (!empty($blocks[$i]['img']) && preg_match('~^[\w.-]+$~', $blocks[$i]['img'])) @unlink($dir.'/'.$blocks[$i]['img']); array_splice($blocks, $i, 1); }
+			if ($m[1] == 'rm' && isset($blocks[$i])) { if (!empty($blocks[$i]['img']) && preg_match('~^[\w.-]+$~', $blocks[$i]['img'])) { @unlink($dir.'/'.$blocks[$i]['img']); gd::remove('pages/'.$blocks[$i]['img']); } array_splice($blocks, $i, 1); }
 		}
 		if (preg_match('~^add:(\w+)$~', $op, $m) && isset($TYPES[$m[1]])) $blocks[] = ['type' => $m[1], 'key' => bin2hex(random_bytes(4))];
 		foreach ($blocks as &$b) if (empty($b['key'])) $b['key'] = bin2hex(random_bytes(4)); unset($b);

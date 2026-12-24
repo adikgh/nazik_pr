@@ -9,7 +9,7 @@ class db {
 		$c = $config['db'];
 		mysqli_report(MYSQLI_REPORT_OFF);
 		self::$connect = @mysqli_connect($c['host'], $c['user'], $c['pass'], $c['name']);
-		if (!self::$connect) exit("Базаға қосылу мүмкін болмады. config/db.php баптауын тексеріңіз.");
+		if (!self::$connect) exit("Базаға қосылу мүмкін болмады. config/db.php (хостингте config/db.live.php) баптауын тексеріңіз.");
 		mysqli_set_charset(self::$connect, 'utf8mb4');
 		// Ескі код бос мәндерді сан бағанына жазады: қатаң режимді өшіреміз (хостингтер арасында бірдей жұмыс істеуі үшін)
 		mysqli_query(self::$connect, "SET SESSION sql_mode = ''");

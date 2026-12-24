@@ -1,4 +1,6 @@
 <?php include "inc.php";
+	// Резиденттер каталогы резиденттерге жабық (2026-12-24). Куратор тізімі: /admin/persona/residents.php
+	go("/education/persona/");
 	$id = (int)@$_GET['id'];
 	$u = pz::row("select id, name, surname, img, business, sector, offer, seeking, perk, instagram, whatsapp from user where id = '$id' and `right` is null and locked is null");
 	if (!$u) go('/education/persona/residents.php');

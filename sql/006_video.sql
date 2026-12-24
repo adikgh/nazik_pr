@@ -1,0 +1,1 @@
+create table if not exists pz_video (id int not null auto_increment primary key, meeting_id int not null, title varchar(120) not null default '', url varchar(500) not null, ins_dt datetime default current_timestamp, key (meeting_id)) engine=InnoDB default charset=utf8mb4;
