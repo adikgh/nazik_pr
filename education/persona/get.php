@@ -77,6 +77,13 @@
 	}
 
 	// Каталогтағы карточкам: «Дұрыс» немесе «Түзету керек»
+	// Визитка: «Өзім туралы»
+	if ($a == 'about') {
+		$ab = mb_substr(trim(strip_tags(pz::in('about'))), 0, 1500);
+		db::query("update user set about = '".db::esc($ab)."' where id = '$uid'");
+		out(true, 'Сақталды');
+	}
+
 	if ($a == 'confirm') {
 		$ok = (int)@$_POST['ok'];
 		$note = mb_substr(trim(pz::in('note')), 0, 500);

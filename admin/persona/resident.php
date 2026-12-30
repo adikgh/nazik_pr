@@ -19,7 +19,7 @@
 				$id = db::id();
 			}
 			$f = ["phone = ".($phone !== '' ? "'$phone'" : 'null')];
-			foreach (['name' => 100, 'surname' => 100, 'business' => 255, 'sector' => 100, 'offer' => 1000, 'seeking' => 1000, 'perk' => 1000, 'featured_note' => 500] as $k => $max)
+			foreach (['name' => 100, 'surname' => 100, 'business' => 255, 'sector' => 100, 'about' => 1500, 'featured_note' => 500] as $k => $max)
 				$f[] = "`$k` = '".db::esc(mb_substr(trim(pz_in($k)), 0, $max))."'";
 			$f[] = "instagram = '".db::esc(mb_substr(ltrim(preg_replace('~^https?://(www\.)?instagram\.com/~i', '', trim(pz_in('instagram'))), '@'), 0, 100))."'";
 			$f[] = "whatsapp = '".db::esc(substr(pz::phone(pz_in('whatsapp')), 0, 15))."'";
@@ -48,7 +48,7 @@
 			pz_flash('Резидент өшірілді'); go('/admin/persona/residents.php');
 		}
 	}
-	if ($new) $u = ['id' => 0, 'name' => '', 'surname' => '', 'phone' => '', 'business' => '', 'sector' => '', 'offer' => '', 'seeking' => '', 'perk' => '', 'instagram' => '', 'whatsapp' => '', 'featured' => null, 'featured_note' => '', 'in_catalog' => 1, 'confirmed' => null, 'img' => '', 'locked' => null, 'token' => ''];
+	if ($new) $u = ['id' => 0, 'name' => '', 'surname' => '', 'phone' => '', 'business' => '', 'sector' => '', 'about' => '', 'instagram' => '', 'whatsapp' => '', 'featured' => null, 'featured_note' => '', 'in_catalog' => 1, 'confirmed' => null, 'img' => '', 'locked' => null, 'token' => ''];
 	else {
 		if (empty($u['token'])) { $u['token'] = bin2hex(random_bytes(16)); db::query("update user set token = '{$u['token']}' where id = '$id'"); }
 		$a = pz::attendance($id); $st = pz::points_log($id); $pts = 0; foreach ($st as $x) $pts += (int)$x['p'];
@@ -103,9 +103,7 @@
 		<label>Instagram (логин)<input name="instagram" value="<?=e($u['instagram'])?>" placeholder="nazik_persona"></label>
 		<label>WhatsApp нөмірі<input name="whatsapp" type="tel" inputmode="tel" value="<?=e(pz::phone_view($u['whatsapp']))?>" placeholder="8 7__ ___ __ __"></label>
 		<label class="w">Сурет<input type="file" name="img" accept="image/jpeg,image/png,image/webp" data-shrink="1200"></label>
-		<label class="w">Ұсына алады<textarea name="offer" rows="3"><?=e($u['offer'])?></textarea></label>
-		<label class="w">Іздейді<textarea name="seeking" rows="3"><?=e($u['seeking'])?></textarea></label>
-		<label class="w">Резиденттерге арнайы ұсыныс<textarea name="perk" rows="2"><?=e($u['perk'])?></textarea></label>
+		<label class="w">Өзі туралы (резидент өзі де жаза алады)<textarea name="about" rows="4"><?=e(@$u['about'])?></textarea></label>
 		<label class="w ck"><input type="checkbox" name="in_catalog" value="1" <?=($u['in_catalog'] ? 'checked' : '')?>> Каталогта көрсету</label>
 		<label class="w ck"><input type="checkbox" name="featured" value="1" <?=($u['featured'] ? 'checked' : '')?>> Айдың резиденті (біреу ғана болады)</label>
 		<label class="w">Айдың резиденті туралы бір сөйлем<input name="featured_note" maxlength="500" value="<?=e($u['featured_note'])?>"></label>

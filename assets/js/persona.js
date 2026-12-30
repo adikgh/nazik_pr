@@ -10,6 +10,15 @@
 		var b = $(this); post({ a: 'rsvp', id: b.data('rsvp'), v: b.attr('data-v') }, function () { location.reload(); });
 	});
 
+	// Визитка: «Өзім туралы» өзгерту
+	$(document).on('click', '[data-about-edit]', function () { var c = $(this).closest('.pz_card'); c.find('.pz_about_f').prop('hidden', false).find('textarea').focus(); c.find('.pz_about_t').prop('hidden', true); });
+	$(document).on('click', '[data-about-cancel]', function () { var c = $(this).closest('.pz_card'); c.find('.pz_about_f').prop('hidden', true); c.find('.pz_about_t').prop('hidden', false); });
+	$(document).on('click', '[data-about-save]', function () {
+		var b = $(this), c = b.closest('.pz_card'); b.prop('disabled', true);
+		post({ a: 'about', about: c.find('.pz_about_f textarea').val() }, function (r) { toast(r.msg); setTimeout(function () { location.reload(); }, 600); });
+		setTimeout(function () { b.prop('disabled', false); }, 1500);
+	});
+
 	// Күнделікті тапсырма: белгі бірден сақталады
 	$(document).on('change', '[data-daily]', function () {
 		var c = $(this), on = c.prop('checked'), row = c.closest('.pz_dly'), box = c.closest('.pz_daily');

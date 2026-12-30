@@ -165,6 +165,14 @@
 					foreach ($seed as $i => $r) db::query("insert into pz_daily (title, title_ru, descr, descr_ru, points, date_from, date_to, sort) values ('".db::esc($r[0])."', '".db::esc($r[1])."', '".db::esc(str_replace('\\n', "\n", $r[2]))."', '".db::esc(str_replace('\\n', "\n", $r[3]))."', 2, ".($r[4] ? "'$r[4]'" : 'null').", ".($r[5] ? "'$r[5]'" : 'null').", ".($i + 1).")");
 				}
 			}
+			// Резиденттің «Өзім туралы» мәтіні (бұрынғы «Ұсына аламын / Іздеймін» орнына, ескі деректер сақталады)
+			$uc = array_map('strtolower', array_column(self::rows("select column_name c from information_schema.columns where table_schema = database() and table_name = 'user'"), 'c'));
+			if (!in_array('about', $uc)) db::query("alter table user add `about` text");
+			if (!self::n("select count(*) from pz_setting where k = 'ru_seed2'")) {
+				if (!self::n("select count(*) from pz_setting where k = 'goal_prize_ru' and v <> ''") && self::n("select count(*) from pz_setting where k = 'goal_prize' and v = '".db::esc('бүкіл клуб құпия эксперттің кешіне барады')."'"))
+					self::save('goal_prize_ru', 'весь клуб идёт на вечер секретного эксперта');
+				self::save('ru_seed2', '1');
+			}
 			// Бар мазмұнның орысша нұсқасы (бір рет, атауы дәл сәйкес келгенде ғана; кейін куратор өзі өзгерте алады)
 			if (!self::n("select count(*) from pz_setting where k = 'ru_seed1'")) {
 				$m = [

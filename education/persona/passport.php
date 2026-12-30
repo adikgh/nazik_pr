@@ -16,7 +16,7 @@
 	$photos = pz::rows("select p.file from pz_photo_tag t join pz_photo p on p.id = t.photo_id where t.user_id = '$uid' order by p.id desc");
 	$contacts = pz::rows("select u.id, u.name, u.surname, u.img, u.business from pz_contact c join user u on u.id = c.other_id where c.user_id = '$uid' order by u.name");
 	$sup = pz::n("select count(*) from pz_support where user_id = '$uid'");
-	$card = pz::row("select name, surname, img, business, sector, offer, seeking, perk, confirmed from user where id = '$uid'");
+	$card = pz::row("select name, surname, img, business, sector, about, confirmed from user where id = '$uid'");
 	$R = 54; $C = 2 * M_PI * $R; $ring = $C * (1 - ($nx ? $nx['pct'] / 100 : 1));
 	$site_set['utop_nm'] = 'Паспорт'; $menu_name = 'pz_pass';
 ?>
@@ -117,10 +117,9 @@
 	<?php if (!$user_right): ?>
 	<div class="pz_card" id="mycard"><span class="pz_k">Менің визиткам</span>
 		<div class="pz_who"><button type="button" class="pz_avbtn" data-acc="edit" aria-label="Фотоны ауыстыру"><?=pz::av($card, 'pz_av_l')?><i class="fal fa-camera"></i></button><span><?=pz::name($card)?><small><?=e($card['business'])?><?=($card['sector'] ? ' · '.e($card['sector']) : '')?></small></span></div>
-		<?php foreach (['offer' => 'Ұсына аламын', 'seeking' => 'Іздеймін', 'perk' => 'Резиденттерге арнайы ұсыныс'] as $k => $h): ?>
-			<p class="pz_p"><b><?=$h?>:</b> <?=(trim((string)$card[$k]) ? e($card[$k]) : '<span class="pz_mut">команда жақында толтырады</span>')?></p>
-		<?php endforeach ?>
-		<p class="pz_p"><button type="button" class="pz_link" data-acc="edit"><i class="fal fa-camera"></i> <?=(trim((string)$card['img']) ? 'Фотоны ауыстыру' : 'Фото қою')?></button></p>
+		<p class="pz_p pz_pre pz_about_t <?=(trim((string)$card['about']) ? '' : 'pz_mut')?>"><?=(trim((string)$card['about']) ? e($card['about']) : 'Өзіңіз туралы қысқаша жазыңыз: кімсіз, немен айналысасыз')?></p>
+		<div class="pz_about_f" hidden><textarea rows="5" maxlength="1500" placeholder="Кімсіз, немен айналысасыз, клубтан не күтесіз"><?=e($card['about'])?></textarea><div class="pz_btns"><button class="pz_btn" data-about-save>Сақтау</button><button class="pz_btn pz_btn_l" data-about-cancel>Болдырмау</button></div></div>
+		<div class="pz_acts"><button type="button" class="pz_chipb" data-about-edit><i class="fal fa-pen"></i> <?=(trim((string)$card['about']) ? 'Өзім туралы өзгерту' : 'Өзім туралы жазу')?></button><button type="button" class="pz_chipb" data-acc="edit"><i class="fal fa-camera"></i> <?=(trim((string)$card['img']) ? 'Фотоны ауыстыру' : 'Фото қою')?></button></div>
 		<?php if ($card['confirmed'] == 1): ?><p class="pz_p pz_okt">Расталған ✓</p>
 		<?php else: ?>
 			<?php if ($card['confirmed'] == 2): ?><p class="pz_p pz_mut">Түзету сұралды, куратор жаңартады</p><?php endif ?>

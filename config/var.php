@@ -6,7 +6,7 @@
    if (isset($_SESSION['lang'])) $lang = $_SESSION['lang'];
 
    // 
-   $ver = 3.05;
+   $ver = 3.06;
 
    // date - time
    $date = date("Y-m-d", time());

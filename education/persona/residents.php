@@ -5,7 +5,7 @@
 	$q = trim(pz::in('q', $_GET)); $sec = trim(pz::in('s', $_GET));
 	$qe = db::esc($q); $se = db::esc($sec);
 	$w = "`right` is null and locked is null and in_catalog = 1";
-	if ($q !== '') $w .= " and (name like '%$qe%' or surname like '%$qe%' or business like '%$qe%' or offer like '%$qe%')";
+	if ($q !== '') $w .= " and (name like '%$qe%' or surname like '%$qe%' or business like '%$qe%' or about like '%$qe%' or offer like '%$qe%')";
 	if ($sec !== '') $w .= " and sector = '$se'";
 	$list = pz::rows("select id, name, surname, img, business, sector, featured from user where $w order by featured desc, name");
 	$sectors = pz::rows("select sector, count(*) n from user where `right` is null and locked is null and in_catalog = 1 and sector <> '' group by sector order by n desc");

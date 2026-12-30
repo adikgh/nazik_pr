@@ -2,7 +2,7 @@
 	// Резиденттер каталогы резиденттерге жабық (2026-12-24). Куратор тізімі: /admin/persona/residents.php
 	go("/education/persona/");
 	$id = (int)@$_GET['id'];
-	$u = pz::row("select id, name, surname, img, business, sector, offer, seeking, perk, instagram, whatsapp from user where id = '$id' and `right` is null and locked is null");
+	$u = pz::row("select id, name, surname, img, business, sector, about, instagram, whatsapp from user where id = '$id' and `right` is null and locked is null");
 	if (!$u) go('/education/persona/residents.php');
 	$uid = (int)$user_id;
 	// Клубтағы ізі: ол спикер болған кездесулер (жеке қатысу % басқаларға көрсетілмейді, ТЗ 5.9)
@@ -40,9 +40,7 @@
 			<?php foreach ($trace as $m): ?><a class="pz_mrow" href="album.php?id=<?=(int)$m['id']?>"><em><?=e(pz::d($m['date']))?> · спикер</em><span><?=e($m['title'])?></span></a><?php endforeach ?>
 		</div>
 	<?php endif ?>
-	<?php foreach (['offer' => 'Ұсына алады', 'seeking' => 'Іздейді', 'perk' => 'Резиденттерге арнайы ұсыныс'] as $k => $h): ?>
-		<div class="pz_card"><span class="pz_k"><?=$h?></span><p class="pz_p pz_pre <?=(trim((string)$u[$k]) ? '' : 'pz_mut')?>"><?=(trim((string)$u[$k]) ? e($u[$k]) : 'Команда жақында толтырады')?></p></div>
-	<?php endforeach ?>
+	<div class="pz_card"><span class="pz_k">Өзі туралы</span><p class="pz_p pz_pre <?=(trim((string)$u['about']) ? '' : 'pz_mut')?>"><?=(trim((string)$u['about']) ? e($u['about']) : 'Әзірге жазылмаған')?></p></div>
 	<div class="pz_card"><span class="pz_k">Ол туралы медиа</span>
 		<?php foreach ($media as $m): $url = pz::safe_url($m['url']); ?>
 			<a class="pz_mrow" <?=($url ? 'href="'.e($url).'" target="_blank" rel="noopener"' : '')?>><em><?=e(pz::MEDIA[$m['kind']] ?? $m['kind'])?></em><span><?=e($m['title'])?></span></a>
