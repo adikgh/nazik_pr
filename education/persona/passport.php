@@ -24,6 +24,20 @@
 <div class="pz">
 	<div class="pz_top"><span class="pz_k">Маусым паспорты</span><h1 class="pz_h1"><?=e($me['name'])?></h1></div>
 
+	<?php if (!$user_right): ?>
+	<div class="pz_card" id="mycard"><span class="pz_k">Менің визиткам</span>
+		<div class="pz_who"><button type="button" class="pz_avbtn" data-acc="edit" aria-label="Фотоны ауыстыру"><?=pz::av($card, 'pz_av_l')?><i class="fal fa-camera"></i></button><span><?=pz::name($card)?><small><?=e($card['business'])?><?=($card['sector'] ? ' · '.e($card['sector']) : '')?></small></span></div>
+		<p class="pz_p pz_pre pz_about_t <?=(trim((string)$card['about']) ? '' : 'pz_mut')?>"><?=(trim((string)$card['about']) ? e($card['about']) : 'Өзіңіз туралы қысқаша жазыңыз: кімсіз, немен айналысасыз')?></p>
+		<div class="pz_about_f" hidden><textarea rows="5" maxlength="1500" placeholder="Кімсіз, немен айналысасыз, клубтан не күтесіз"><?=e($card['about'])?></textarea><div class="pz_btns"><button class="pz_btn" data-about-save>Сақтау</button><button class="pz_btn pz_btn_l" data-about-cancel>Болдырмау</button></div></div>
+		<div class="pz_acts"><button type="button" class="pz_chipb" data-about-edit><i class="fal fa-pen"></i> <?=(trim((string)$card['about']) ? 'Өзім туралы өзгерту' : 'Өзім туралы жазу')?></button><button type="button" class="pz_chipb" data-acc="edit"><i class="fal fa-camera"></i> <?=(trim((string)$card['img']) ? 'Фотоны ауыстыру' : 'Фото қою')?></button></div>
+		<?php if ($card['confirmed'] == 1): ?><p class="pz_p pz_okt">Расталған ✓</p>
+		<?php else: ?>
+			<?php if ($card['confirmed'] == 2): ?><p class="pz_p pz_mut">Түзету сұралды, куратор жаңартады</p><?php endif ?>
+			<div class="pz_btns"><button class="pz_btn" data-confirm="1">Дұрыс</button><button class="pz_btn pz_btn_l" data-confirm="0">Түзету керек</button></div>
+		<?php endif ?>
+	</div>
+	<?php endif ?>
+
 	<div class="pz_card pz_pts">
 		<div class="pz_ringc">
 			<svg viewBox="0 0 120 120" class="pz_ring" aria-hidden="true"><defs><linearGradient id="pzFoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2B5"/><stop offset=".45" stop-color="#D8B27A"/><stop offset="1" stop-color="#A97A43"/></linearGradient></defs><circle cx="60" cy="60" r="<?=$R?>" class="bg"/><circle cx="60" cy="60" r="<?=$R?>" class="fg" stroke-dasharray="<?=round($C, 2)?>" stroke-dashoffset="<?=round($ring, 2)?>"/></svg>
@@ -114,18 +128,6 @@
 		<?php if (!count($contacts)): ?><p class="pz_p pz_mut">Кездесуде танысқан резиденттерді белгілеңіз</p><?php endif ?>
 	</div>
 
-	<?php if (!$user_right): ?>
-	<div class="pz_card" id="mycard"><span class="pz_k">Менің визиткам</span>
-		<div class="pz_who"><button type="button" class="pz_avbtn" data-acc="edit" aria-label="Фотоны ауыстыру"><?=pz::av($card, 'pz_av_l')?><i class="fal fa-camera"></i></button><span><?=pz::name($card)?><small><?=e($card['business'])?><?=($card['sector'] ? ' · '.e($card['sector']) : '')?></small></span></div>
-		<p class="pz_p pz_pre pz_about_t <?=(trim((string)$card['about']) ? '' : 'pz_mut')?>"><?=(trim((string)$card['about']) ? e($card['about']) : 'Өзіңіз туралы қысқаша жазыңыз: кімсіз, немен айналысасыз')?></p>
-		<div class="pz_about_f" hidden><textarea rows="5" maxlength="1500" placeholder="Кімсіз, немен айналысасыз, клубтан не күтесіз"><?=e($card['about'])?></textarea><div class="pz_btns"><button class="pz_btn" data-about-save>Сақтау</button><button class="pz_btn pz_btn_l" data-about-cancel>Болдырмау</button></div></div>
-		<div class="pz_acts"><button type="button" class="pz_chipb" data-about-edit><i class="fal fa-pen"></i> <?=(trim((string)$card['about']) ? 'Өзім туралы өзгерту' : 'Өзім туралы жазу')?></button><button type="button" class="pz_chipb" data-acc="edit"><i class="fal fa-camera"></i> <?=(trim((string)$card['img']) ? 'Фотоны ауыстыру' : 'Фото қою')?></button></div>
-		<?php if ($card['confirmed'] == 1): ?><p class="pz_p pz_okt">Расталған ✓</p>
-		<?php else: ?>
-			<?php if ($card['confirmed'] == 2): ?><p class="pz_p pz_mut">Түзету сұралды, куратор жаңартады</p><?php endif ?>
-			<div class="pz_btns"><button class="pz_btn" data-confirm="1">Дұрыс</button><button class="pz_btn pz_btn_l" data-confirm="0">Түзету керек</button></div>
-		<?php endif ?>
-	</div>
-	<?php endif ?>
+
 </div>
 <?php include "../block/footer.php"; ?>
