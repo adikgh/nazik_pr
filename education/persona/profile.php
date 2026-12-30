@@ -7,7 +7,7 @@
 	$uid = (int)$user_id;
 	// Клубтағы ізі: ол спикер болған кездесулер (жеке қатысу % басқаларға көрсетілмейді, ТЗ 5.9)
 	$full = trim($u['name'].' '.$u['surname']); $nm = db::esc($u['surname'] ? $full : $u['name']);
-	$trace = $nm !== '' ? pz::rows("select id, date, title from pz_meeting where speaker like '%$nm%' and date <= '".pz::today()."' order by date desc") : [];
+	$trace = $nm !== '' ? pz::rows("select id, date, title, title_ru from pz_meeting where speaker like '%$nm%' and date <= '".pz::today()."' order by date desc") : [];
 	$st = count(pz::stamps($id));
 	$met = (bool)pz::n("select count(*) from pz_contact where user_id = '$uid' and other_id = '$id'");
 	$media = pz::rows("select id, kind, title, url from pz_media where user_id = '$id' order by id desc");

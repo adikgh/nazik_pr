@@ -1,4 +1,4 @@
-<?php include "inc.php";
+<?php include "inc.php"; pz::$loc = false; // форма екі тілді бөлек көрсетеді
 	$id = (int)@$_GET['id'];
 	$m = pz::row("select * from pz_meeting where id = '$id'");
 	if (!$m) go('/admin/persona/');
@@ -11,7 +11,7 @@
 			if (preg_match('~^\d{4}-\d{2}-\d{2}$~', $date) && trim(pz_in('title')) !== '') {
 				$kind = isset(pz::KIND[pz_in('kind')]) ? pz_in('kind') : 'speaker';
 				$code = preg_replace('~\D~', '', pz_in('code')); if (strlen($code) != 4) $code = $m['code'];
-				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."', speaker_role = '".db::esc(mb_substr(trim(pz_in('speaker_role')), 0, 255))."', about = '".db::esc(mb_substr(trim(pz_in('about')), 0, 3000))."', points = ".(trim(pz_in('points')) === '' ? 'null' : max(0, min(1000, (int)pz_in('points'))))." where id = '$id'");
+				db::query("update pz_meeting set date = '".db::esc($date)."', time = '".db::esc(substr(pz_in('time'), 0, 5))."', title = '".pz_q('title')."', speaker = '".pz_q('speaker')."', place = '".pz_q('place')."', kind = '$kind', code = '$code', takeaway = '".pz_q('takeaway')."', speaker_role = '".db::esc(mb_substr(trim(pz_in('speaker_role')), 0, 255))."', about = '".db::esc(mb_substr(trim(pz_in('about')), 0, 3000))."', title_ru = '".db::esc(mb_substr(trim(pz_in('title_ru')), 0, 255))."', speaker_role_ru = '".db::esc(mb_substr(trim(pz_in('speaker_role_ru')), 0, 255))."', about_ru = '".db::esc(mb_substr(trim(pz_in('about_ru')), 0, 3000))."', takeaway_ru = '".db::esc(mb_substr(trim(pz_in('takeaway_ru')), 0, 3000))."', points = ".(trim(pz_in('points')) === '' ? 'null' : max(0, min(1000, (int)pz_in('points'))))." where id = '$id'");
 				if (!empty($_FILES['sp_img']['tmp_name'])) {
 					$dir = pz::upload_dir().'/sp'; if (!is_dir($dir)) @mkdir($dir, 0755, true);
 					$fn = pz::save_upload($_FILES['sp_img']['tmp_name'], $dir, 'sp'.$id, 800);
@@ -113,6 +113,13 @@
 		</div>
 		<label class="w">Кездесу туралы (резиденттерге көрінеді)<textarea name="about" rows="3" placeholder="Не туралы, кімге пайдалы"><?=e($m['about'])?></textarea></label>
 		<label class="w">Кездесудің басты ойы (резиденттерге цитата ретінде көрінеді)<textarea name="takeaway" rows="3"><?=e($m['takeaway'])?></textarea></label>
+		<details class="pa_ru w" <?=(trim((string)@$m['title_ru']) !== '' ? 'open' : '')?>><summary>Орысша нұсқасы</summary>
+			<label class="pa_fl">Тақырыбы (орысша)<input name="title_ru" maxlength="255" value="<?=e(@$m['title_ru'])?>"></label>
+			<label class="pa_fl">Спикер кім (орысша)<input name="speaker_role_ru" maxlength="255" value="<?=e(@$m['speaker_role_ru'])?>" placeholder="Например, Психолог · Алматы"></label>
+			<label class="pa_fl">Кездесу туралы (орысша)<textarea name="about_ru" rows="3"><?=e(@$m['about_ru'])?></textarea></label>
+			<label class="pa_fl">Басты ойы (орысша)<textarea name="takeaway_ru" rows="3"><?=e(@$m['takeaway_ru'])?></textarea></label>
+			<p class="pa_mut">Сайт орыс тілінде ашылғанда осы мәтін шығады. Бос қалса, қазақшасы көрінеді</p>
+		</details>
 		<button class="pa_btn">Сақтау</button>
 	</form>
 

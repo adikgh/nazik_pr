@@ -12,7 +12,7 @@
 		: ($p >= $gp ? ['pz_ok', 'Тұрақты келесіз. Клубтағы байланыс пен нәтиже дәл осындай жүйеліліктен келеді.']
 		: ($p >= 40 ? ['pz_mid', 'Әр кездесу — жаңа таныс, жаңа идея. Келген сайын клубтан алатыныңыз көбейеді.']
 		: ['pz_low', 'Клубтан алатын нәтиже кездесулерге келуден басталады. Келесі кездесуде Сізді күтеміз.']));
-	$next = $lvl[0] == 'pz_low' ? pz::row("select m.id, m.date, m.title, (select 1 from pz_rsvp r where r.meeting_id = m.id and r.user_id = '$uid') going from pz_meeting m where m.date >= '".pz::today()."' order by m.date, m.time limit 1") : null;
+	$next = $lvl[0] == 'pz_low' ? pz::row("select m.id, m.date, m.title, m.title_ru, (select 1 from pz_rsvp r where r.meeting_id = m.id and r.user_id = '$uid') going from pz_meeting m where m.date >= '".pz::today()."' order by m.date, m.time limit 1") : null;
 	$photos = pz::rows("select p.file from pz_photo_tag t join pz_photo p on p.id = t.photo_id where t.user_id = '$uid' order by p.id desc");
 	$contacts = pz::rows("select u.id, u.name, u.surname, u.img, u.business from pz_contact c join user u on u.id = c.other_id where c.user_id = '$uid' order by u.name");
 	$sup = pz::n("select count(*) from pz_support where user_id = '$uid'");
@@ -27,7 +27,7 @@
 	<div class="pz_card pz_pts">
 		<div class="pz_ringc">
 			<svg viewBox="0 0 120 120" class="pz_ring" aria-hidden="true"><defs><linearGradient id="pzFoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2B5"/><stop offset=".45" stop-color="#D8B27A"/><stop offset="1" stop-color="#A97A43"/></linearGradient></defs><circle cx="60" cy="60" r="<?=$R?>" class="bg"/><circle cx="60" cy="60" r="<?=$R?>" class="fg" stroke-dasharray="<?=round($C, 2)?>" stroke-dashoffset="<?=round($ring, 2)?>"/></svg>
-			<div class="pz_ringt"><b><?=$pts?></b><span>балл</span></div>
+			<div class="pz_ringt"><b data-pts><?=$pts?></b><span>балл</span></div>
 		</div>
 		<?php if ($nx): ?>
 			<div class="pz_pts_nx">
@@ -41,9 +41,12 @@
 		<?php endif ?>
 		<div class="pz_pts_how">
 			<span><i class="fal fa-calendar-check"></i>Кездесу: +<?=pz::pts_meet()?> балл</span>
+			<a href="#daily"><i class="fal fa-check-square"></i>Күнделікті тапсырма</a>
 			<a href="#tasks"><i class="fal fa-tasks"></i>Тапсырмалар</a>
 		</div>
 	</div>
+
+	<?php include "daily.php"; ?>
 
 	<div class="pz_card" id="tasks"><span class="pz_k">Тапсырмалар<?=(count($t_open) ? ' · '.count($t_open) : '')?></span>
 		<?php foreach ($t_open as $k): $stt = (string)$k['status']; ?>
@@ -82,9 +85,9 @@
 
 	<?php if ($log): ?>
 		<div class="pz_card"><span class="pz_k">Балл тарихы</span>
-			<?php foreach (array_slice($log, 0, 6) as $h): ?><div class="pz_hist"><i class="fal <?=($h['t'] == 'meet' ? 'fa-calendar-check' : 'fa-tasks')?>"></i><span><?=e($h['title'])?><small><?=e(pz::d($h['d']))?> · <?=($h['t'] == 'meet' ? 'кездесу' : 'тапсырма')?></small></span><b>+<?=(int)$h['p']?></b></div><?php endforeach ?>
+			<?php foreach (array_slice($log, 0, 6) as $h): ?><div class="pz_hist"><i class="fal <?=($h['t'] == 'meet' ? 'fa-calendar-check' : ($h['t'] == 'day' ? 'fa-check-square' : 'fa-tasks'))?>"></i><span><?=($h['t'] == 'day' ? 'Күнделікті тапсырмалар · '.(int)$h['title'] : e($h['title']))?><small><?=e(pz::d($h['d']))?> · <?=($h['t'] == 'meet' ? 'кездесу' : ($h['t'] == 'day' ? 'күнделікті' : 'тапсырма'))?></small></span><b>+<?=(int)$h['p']?></b></div><?php endforeach ?>
 			<?php if (count($log) > 6): ?><details class="pz_more"><summary>Барлығын көрсету · <?=count($log)?></summary>
-				<?php foreach (array_slice($log, 6) as $h): ?><div class="pz_hist"><i class="fal <?=($h['t'] == 'meet' ? 'fa-calendar-check' : 'fa-tasks')?>"></i><span><?=e($h['title'])?><small><?=e(pz::d($h['d']))?> · <?=($h['t'] == 'meet' ? 'кездесу' : 'тапсырма')?></small></span><b>+<?=(int)$h['p']?></b></div><?php endforeach ?>
+				<?php foreach (array_slice($log, 6) as $h): ?><div class="pz_hist"><i class="fal <?=($h['t'] == 'meet' ? 'fa-calendar-check' : ($h['t'] == 'day' ? 'fa-check-square' : 'fa-tasks'))?>"></i><span><?=($h['t'] == 'day' ? 'Күнделікті тапсырмалар · '.(int)$h['title'] : e($h['title']))?><small><?=e(pz::d($h['d']))?> · <?=($h['t'] == 'meet' ? 'кездесу' : ($h['t'] == 'day' ? 'күнделікті' : 'тапсырма'))?></small></span><b>+<?=(int)$h['p']?></b></div><?php endforeach ?>
 			</details><?php endif ?>
 		</div>
 	<?php endif ?>
@@ -113,10 +116,11 @@
 
 	<?php if (!$user_right): ?>
 	<div class="pz_card" id="mycard"><span class="pz_k">Менің визиткам</span>
-		<div class="pz_who"><?=pz::av($card, 'pz_av_l')?><span><?=pz::name($card)?><small><?=e($card['business'])?><?=($card['sector'] ? ' · '.e($card['sector']) : '')?></small></span></div>
+		<div class="pz_who"><button type="button" class="pz_avbtn" data-acc="edit" aria-label="Фотоны ауыстыру"><?=pz::av($card, 'pz_av_l')?><i class="fal fa-camera"></i></button><span><?=pz::name($card)?><small><?=e($card['business'])?><?=($card['sector'] ? ' · '.e($card['sector']) : '')?></small></span></div>
 		<?php foreach (['offer' => 'Ұсына аламын', 'seeking' => 'Іздеймін', 'perk' => 'Резиденттерге арнайы ұсыныс'] as $k => $h): ?>
 			<p class="pz_p"><b><?=$h?>:</b> <?=(trim((string)$card[$k]) ? e($card[$k]) : '<span class="pz_mut">команда жақында толтырады</span>')?></p>
 		<?php endforeach ?>
+		<p class="pz_p"><button type="button" class="pz_link" data-acc="edit"><i class="fal fa-camera"></i> <?=(trim((string)$card['img']) ? 'Фотоны ауыстыру' : 'Фото қою')?></button></p>
 		<?php if ($card['confirmed'] == 1): ?><p class="pz_p pz_okt">Расталған ✓</p>
 		<?php else: ?>
 			<?php if ($card['confirmed'] == 2): ?><p class="pz_p pz_mut">Түзету сұралды, куратор жаңартады</p><?php endif ?>

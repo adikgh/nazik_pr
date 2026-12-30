@@ -1,7 +1,7 @@
 <?php include "inc.php";
 	// Медиа = кездесулер архиві: әр кездесудің фото мен видеосы (2026-12-24, Айдостың шешімі)
 	$t = pz::today(); pz::ensure();
-	$arch = pz::rows("select m.id, m.date, m.title, m.speaker, m.speaker_img, m.kind, (select count(*) from pz_photo p where p.meeting_id = m.id) ph,
+	$arch = pz::rows("select m.id, m.date, m.title, m.title_ru, m.speaker, m.speaker_img, m.kind, (select count(*) from pz_photo p where p.meeting_id = m.id) ph,
 		(select count(*) from pz_video v where v.meeting_id = m.id) vd,
 		(select file from pz_photo p where p.meeting_id = m.id order by p.id limit 1) cover
 		from pz_meeting m where m.date <= '$t' order by m.date desc");

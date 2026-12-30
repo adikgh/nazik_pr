@@ -22,7 +22,7 @@
 		if (strlen($code) != 4) out(false, '4 таңбалы кодты енгізіңіз');
 		$fail = (int)@$_SESSION['pz_fail']; $at = (int)@$_SESSION['pz_fail_at'];
 		if ($fail >= 5 && time() - $at < 300) out(false, 'Тым көп әрекет. 5 минуттан кейін қайталаңыз');
-		$m = pz::row("select id, title from pz_meeting where date = '$t' and code = '$code' limit 1");
+		$m = pz::row("select id, title, title_ru from pz_meeting where date = '$t' and code = '$code' limit 1");
 		if (!$m) {
 			$_SESSION['pz_fail'] = ($fail >= 5 ? 0 : $fail) + 1; $_SESSION['pz_fail_at'] = time();
 			out(false, 'Код дұрыс емес немесе бүгін кездесу жоқ');
@@ -34,6 +34,16 @@
 		$mp = pz::row("select coalesce(points, ".pz::pts_meet().") p from pz_meeting where id = '$mid'");
 		$n = pz::points($uid);
 		out(true, 'Тіркелдіңіз. +'.(int)$mp['p'].' балл, барлығы '.$n.' балл', ['points' => $n]);
+	}
+
+	// Күнделікті тапсырма: бүгінгі белгі қою / алу (балл бірден қосылады не алынады)
+	if ($a == 'daily') {
+		$did = (int)@$_POST['id']; $on = (int)@$_POST['v'];
+		$k = null; foreach (pz::daily_for($uid, $t) as $x) if ((int)$x['id'] === $did) $k = $x;
+		if (!$k) out(false, 'Тапсырма табылмады');
+		if ($on) db::query("insert ignore into pz_daily_done (daily_id, user_id, day, points) values ('$did', '$uid', '$t', '".(int)$k['points']."')");
+		else db::query("delete from pz_daily_done where daily_id = '$did' and user_id = '$uid' and day = '$t'");
+		out(true, $on ? '+'.(int)$k['points'].' балл' : 'Белгі алынды', ['pts' => pz::points($uid)]);
 	}
 
 	// Тапсырма: «Орындадым» (куратор растағанда балл қосылады) немесе қайтып алу

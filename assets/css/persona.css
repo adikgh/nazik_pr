@@ -226,3 +226,25 @@
 .pz_about .pz_p { margin: 0; padding-top: 14px; border-top: 1px solid var(--nz-line); }
 .pz_next_ab { margin: 4px 0 8px; color: var(--nz-muted); }
 .pz_archc_sp { background-position: center 25%; background-size: cover; filter: saturate(.9); }
+
+/* Күнделікті тапсырмалар чек-листі */
+.pz_daily_h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pz_daily_n { font: 500 15px var(--nz-sans); color: var(--nz-gold); font-variant-numeric: tabular-nums; }
+.pz_daily .pz_bar { margin: 8px 0 4px; }
+.pz_dly { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--nz-line); cursor: pointer; }
+.pz_dly:first-of-type { border-top: 0; }
+.pz_dly input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pz_dly_c { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 8px; border: 1.5px solid var(--nz-line-s); display: grid; place-items: center; transition: background-color .15s, border-color .15s; }
+.pz_dly_c i { font-size: 13px; color: transparent; }
+.pz_dly.on .pz_dly_c { background: var(--nz-gold); border-color: var(--nz-gold); }
+.pz_dly.on .pz_dly_c i { color: var(--nz-bg, #1a1112); }
+.pz_dly input:focus-visible + .pz_dly_c { outline: 2px solid var(--nz-gold); outline-offset: 2px; }
+.pz_dly_t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pz_dly_t b { font-weight: 500; font-size: 15px; }
+.pz_dly.on .pz_dly_t b { color: var(--nz-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.pz_dly_t small { font-size: 13px; line-height: 1.5; color: var(--nz-muted); }
+.pz_dly_t em { font-style: normal; font-size: 12px; color: var(--nz-gold); }
+.pz_daily .pz_sub { margin-top: 4px; }
+.pz_avbtn { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; flex: none; }
+.pz_avbtn > i { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--nz-gold); color: #1a1112; border: 2px solid var(--nz-surf); }
+.pz_avbtn:focus-visible { outline: 2px solid var(--nz-gold); outline-offset: 3px; }

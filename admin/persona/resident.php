@@ -117,7 +117,7 @@
 	<?php if (!$new): ?>
 		<?php if (count($st)): ?>
 			<div class="pa_card"><h3>Балл тарихы · <?=$pts?></h3>
-				<?php foreach ($st as $s): ?><div class="pa_row"><span><?=e(pz::d($s['d']))?></span><b><?=e($s['title'])?></b><small><?=($s['t'] == 'meet' ? 'кездесу' : 'тапсырма')?> · +<?=(int)$s['p']?></small></div><?php endforeach ?>
+				<?php foreach ($st as $s): ?><div class="pa_row"><span><?=e(pz::d($s['d']))?></span><b><?=($s['t'] == 'day' ? 'Күнделікті тапсырмалар · '.(int)$s['title'] : e($s['title']))?></b><small><?=($s['t'] == 'meet' ? 'кездесу' : ($s['t'] == 'day' ? 'күнделікті' : 'тапсырма'))?> · +<?=(int)$s['p']?></small></div><?php endforeach ?>
 			</div>
 		<?php endif ?>
 		<div class="pa_card pa_danger">

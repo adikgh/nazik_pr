@@ -17,23 +17,51 @@
 
 		public static function today() { return date('Y-m-d'); } // уақыт белдеуі core.php-де Asia/Almaty
 
+		// Орысша нұсқа: «title_ru» сияқты баған толтырылса, орыс тілінде «title» орнына сол шығады.
+		// Өңдеу беттерінде pz::$loc = false (форма екі тілді бөлек көрсетеді).
+		public static $loc = true;
+		public static function ru() { return self::$loc && class_exists('nzi') && nzi::$lang === 'ru'; }
+		public static function loc($r) {
+			if (!$r || !self::ru()) return $r;
+			foreach ($r as $k => $v) if (substr($k, -3) === '_ru' && trim((string)$v) !== '') $r[substr($k, 0, -3)] = $v;
+			return $r;
+		}
 		public static function rows($sql) {
 			$out = []; $q = db::query($sql);
-			if ($q) while ($r = mysqli_fetch_assoc($q)) $out[] = $r;
+			if ($q) while ($r = mysqli_fetch_assoc($q)) $out[] = self::loc($r);
 			return $out;
 		}
-		public static function row($sql) { $q = db::query($sql); return $q ? mysqli_fetch_assoc($q) : null; }
+		public static function row($sql) { $q = db::query($sql); return $q ? self::loc(mysqli_fetch_assoc($q)) : null; }
 		public static function n($sql) { $r = self::row($sql); return $r ? (int)reset($r) : 0; }
 
 		// баптаулар
 		public static function set() {
 			static $s = null;
-			if ($s !== null) return $s;
-			$s = ['rewards' => '[]', 'season_total' => 30, 'goal_percent' => 70, 'goal_prize' => '', 'tagline' => 'Nazik Persona'];
-			foreach (self::rows("select k, v from pz_setting") as $r) $s[$r['k']] = $r['v'];
-			$s['rewards'] = json_decode($s['rewards'], true) ?: [];
-			$s['season_total'] = (int)$s['season_total']; $s['goal_percent'] = (int)$s['goal_percent'];
-			return $s;
+			if ($s === null) {
+				$s = ['rewards' => '[]', 'season_total' => 30, 'goal_percent' => 70, 'goal_prize' => '', 'tagline' => 'Nazik Persona', 'quotes' => '', 'quotes_ru' => ''];
+				foreach (self::rows("select k, v from pz_setting") as $r) $s[$r['k']] = $r['v'];
+				$s['rewards'] = json_decode($s['rewards'], true) ?: [];
+				$s['season_total'] = (int)$s['season_total']; $s['goal_percent'] = (int)$s['goal_percent'];
+			}
+			if (!self::ru()) return $s;
+			$o = self::loc($s); foreach ($o['rewards'] as &$x) $x = self::loc($x); unset($x);
+			return $o;
+		}
+		// Күн ойы: баптаудағы тізімнен (әр жол бір ой), бос болса әдепкі тізім. Орыс тілінде орысша тізім.
+		public static function quote() {
+			$def = [
+				['Бейсанадан санаға көтерілгенде барлық нәрсенің шешімі пайда болады.', 'Когда поднимаешься от бессознательного к осознанности, появляется решение всего.'],
+				['Өміріңіз өзгерсін десеңіз, алдымен ойыңызды өзгертіңіз.', 'Хотите изменить жизнь — сначала измените мышление.'],
+				['Сенің қолыңнан бәрі келеді. Тек сол нәрсені жасауға өзіңе рұқсат бер.', 'Ты способна на всё. Просто разреши себе это сделать.'],
+				['Мәселенің шешімі көбіне сыртта емес, ішімізде.', 'Решение проблемы чаще всего не снаружи, а внутри нас.'],
+				['Өзіңді бар қалпыңда қабылдау — өзгерістің бірінші қадамы.', 'Принять себя такой, какая ты есть, — первый шаг к переменам.'],
+			];
+			$was = self::$loc; self::$loc = false; $s = self::set(); self::$loc = $was;
+			$lines = function ($t) { return array_values(array_filter(array_map('trim', preg_split('~\R~', (string)$t)), 'strlen')); };
+			$kz = $lines($s['quotes']); $ru = $lines($s['quotes_ru']);
+			if (!$kz) { $kz = array_column($def, 0); if (!$ru) $ru = array_column($def, 1); }
+			$i = (int)date('z') % count($kz);
+			return self::ru() && isset($ru[$i]) ? $ru[$i] : $kz[$i];
 		}
 		public static function save($k, $v) {
 			$k = db::esc($k); $v = db::esc($v);
@@ -71,7 +99,7 @@
 		}
 		public static function stamps($uid) {
 			$uid = (int)$uid;
-			return self::rows("select m.id, m.date, m.title, m.kind from pz_checkin c join pz_meeting m on m.id = c.meeting_id where c.user_id = '$uid' order by m.date, m.id");
+			return self::rows("select m.id, m.date, m.title, m.title_ru, m.kind from pz_checkin c join pz_meeting m on m.id = c.meeting_id where c.user_id = '$uid' order by m.date, m.id");
 		}
 
 		// Күн жазуы: «15 желтоқсан»
@@ -116,8 +144,51 @@
 			// pz_meeting жаңа бағандары: балл және спикер карточкасы (фото, кім екені, кездесу туралы)
 			$cols = array_column(self::rows("select column_name c from information_schema.columns where table_schema = database() and table_name = 'pz_meeting'"), 'c');
 			$cols = array_map('strtolower', $cols);
-			foreach (['points' => 'int default null', 'speaker_role' => "varchar(255) not null default ''", 'speaker_img' => "varchar(120) not null default ''", 'about' => 'text'] as $c => $def)
+			foreach (['points' => 'int default null', 'speaker_role' => "varchar(255) not null default ''", 'speaker_img' => "varchar(120) not null default ''", 'about' => 'text',
+				'title_ru' => "varchar(255) not null default ''", 'speaker_role_ru' => "varchar(255) not null default ''", 'about_ru' => 'text', 'takeaway_ru' => 'text'] as $c => $def)
 				if (!in_array($c, $cols)) db::query("alter table pz_meeting add `$c` $def");
+			$cols = array_map('strtolower', array_column(self::rows("select column_name c from information_schema.columns where table_schema = database() and table_name = 'pz_task'"), 'c'));
+			foreach (['title_ru' => "varchar(160) not null default ''", 'descr_ru' => 'text'] as $c => $def)
+				if (!in_array($c, $cols)) db::query("alter table pz_task add `$c` $def");
+			// Күнделікті тапсырмалар (чек-лист): резидент әр күні өзі белгілейді, балл бірден қосылады
+			if (!$has('pz_daily_done')) {
+				db::query("create table if not exists pz_daily (id int not null auto_increment primary key, title varchar(160) not null, title_ru varchar(160) not null default '', descr text, descr_ru text, points int not null default 2, date_from date default null, date_to date default null, sort int not null default 0, active tinyint(1) not null default 1, ins_dt datetime default current_timestamp) engine=InnoDB default charset=utf8mb4");
+				db::query("create table if not exists pz_daily_done (daily_id int not null, user_id int not null, day date not null, points int not null default 0, at datetime default current_timestamp, primary key (daily_id, user_id, day), key (user_id, day)) engine=InnoDB default charset=utf8mb4");
+				if (!self::n("select count(*) from pz_daily")) {
+					$t = date('Y-m-d'); $t10 = date('Y-m-d', strtotime('+9 days'));
+					$seed = [
+						['Таңғы жаттығу — 10 минут', 'Утренняя зарядка — 10 минут', 'Күнді қозғалыстан бастаймыз: денені оятып, қуат аламыз.', 'Начинаем день с движения, пробуждаем тело и заряжаемся энергией.', null, null],
+						['Аш қарынға жасыл сусын', 'Зелёный напиток натощак', "10 күн бойы әр таң сайын жаңа дайындалған жасыл сусын ішеміз.\nРецепт: 1 жасыл алма, 1–2 сабақ балдыркөк (сельдерей), 1–2 қияр, 1 киви, қалауыңызша лимон. Барлығын блендерде ұсақтаңыз.", "В течение 10 дней каждое утро пьём свежеприготовленный зелёный напиток.\nРецепт: 1 зелёное яблоко, 1–2 стебля сельдерея, 1–2 огурца, 1 киви, лимон — по желанию. Всё измельчить в блендере.", $t, $t10],
+						['Кітап оқу — 20 минут', 'Чтение книги — 20 минут', 'Күн сайын өзімізді дамытуға уақыт бөлеміз, ой-өрісімізді кеңейтіп, жаңа біліммен толығамыз.', 'Ежедневно уделяем время саморазвитию, расширяем кругозор и наполняем себя новыми знаниями.', null, null],
+						['Instagram — күніне 8 сторис', 'Instagram — 8 сторис ежедневно', 'Өзімізді көрсетеміз: өміріміз, ойымыз және біліміміз туралы бөлісеміз. Камера алдында сенімді сөйлеуге үйренеміз, көзге түсуден қорықпаймыз.', 'Проявляемся, делимся своей жизнью, мыслями и знаниями. Учимся уверенно говорить на камеру и не бояться быть заметными.', null, null],
+					];
+					foreach ($seed as $i => $r) db::query("insert into pz_daily (title, title_ru, descr, descr_ru, points, date_from, date_to, sort) values ('".db::esc($r[0])."', '".db::esc($r[1])."', '".db::esc(str_replace('\\n', "\n", $r[2]))."', '".db::esc(str_replace('\\n', "\n", $r[3]))."', 2, ".($r[4] ? "'$r[4]'" : 'null').", ".($r[5] ? "'$r[5]'" : 'null').", ".($i + 1).")");
+				}
+			}
+			// Бар мазмұнның орысша нұсқасы (бір рет, атауы дәл сәйкес келгенде ғана; кейін куратор өзі өзгерте алады)
+			if (!self::n("select count(*) from pz_setting where k = 'ru_seed1'")) {
+				$m = [
+					'Динара Сатжанмен кездесу' => ['Встреча с Динарой Сатжан', 'Медийная личность · Предприниматель · Продюсер', 'Направление: личный бренд и узнаваемость.'],
+					'Трансформациялық тренинг · 1-күн' => ['Трансформационный тренинг · день 1', 'Психолог · Казань, Россия', '3-дневный трансформационный тренинг, день 1. Направление: психология и личностный рост.'],
+					'Трансформациялық тренинг · 2-күн' => ['Трансформационный тренинг · день 2', 'Психолог · Казань, Россия', '3-дневный трансформационный тренинг, день 2. Направление: психология и личностный рост.'],
+					'Трансформациялық тренинг · 3-күн' => ['Трансформационный тренинг · день 3', 'Психолог · Казань, Россия', '3-дневный трансформационный тренинг, день 3. Направление: психология и личностный рост.'],
+					'Камера алдында еркін болу' => ['Свобода перед камерой', '', ''],
+					'Жаңа жыл нетворкингі' => ['Новогодний нетворкинг', '', ''],
+				];
+				foreach ($m as $kz => $r) db::query("update pz_meeting set title_ru = '".db::esc($r[0])."'".($r[1] !== '' ? ", speaker_role_ru = '".db::esc($r[1])."'" : '').($r[2] !== '' ? ", about_ru = if(about <> '', '".db::esc($r[2])."', about_ru)" : '')." where title = '".db::esc($kz)."' and title_ru = ''");
+				$t = [
+					'Instagram-да клуб туралы сторис жариялау' => ['Опубликовать сторис о клубе в Instagram', 'Поделитесь фото и впечатлениями со встречи и отметьте @nazik_persona'],
+					'Резидентке өз бизнесіңізден ұсыныс жасау' => ['Сделать резиденту предложение от своего бизнеса', 'Сделайте конкретное предложение одному из резидентов клуба и напишите результат'],
+					'Келесі кездесуге бір қонақ әкелу' => ['Привести гостя на следующую встречу', ''],
+				];
+				foreach ($t as $kz => $r) db::query("update pz_task set title_ru = '".db::esc($r[0])."'".($r[1] !== '' ? ", descr_ru = '".db::esc($r[1])."'" : '')." where title = '".db::esc($kz)."' and title_ru = ''");
+				$b = ['Спикермен жеке кофе' => 'Личный кофе со спикером', 'Подкаст немесе обзорға кезексіз шығу' => 'Участие в подкасте или обзоре без очереди', 'Маусым соңындағы ерекше кеш' => 'Особый вечер в конце сезона'];
+				$r = self::row("select v from pz_setting where k = 'rewards'");
+				$rw = $r ? (json_decode((string)$r['v'], true) ?: []) : [];
+				foreach ($rw as &$x) if (empty($x['title_ru']) && isset($b[$x['title']])) $x['title_ru'] = $b[$x['title']]; unset($x);
+				if ($rw) self::save('rewards', json_encode($rw, JSON_UNESCAPED_UNICODE));
+				self::save('ru_seed1', '1');
+			}
 			// Бұрынғы «мөр» сыйлықтары баллға көшеді: 10 мөр → 100 балл (бір рет)
 			if (!self::n("select count(*) from pz_setting where k = 'pts_mig'")) {
 				$r = self::row("select v from pz_setting where k = 'rewards'");
@@ -132,9 +203,10 @@
 		public static function pts_meet() { $s = self::set(); return isset($s['checkin_points']) ? max(0, (int)$s['checkin_points']) : 10; }
 		public static function points_log($uid) {
 			self::ensure(); $uid = (int)$uid; $d = self::pts_meet();
-			$a = self::rows("select 'meet' t, m.id, m.title, m.date d, coalesce(m.points, $d) p from pz_checkin c join pz_meeting m on m.id = c.meeting_id where c.user_id = '$uid'");
-			$b = self::rows("select 'task' t, k.id, k.title, date(coalesce(x.ok_at, x.at)) d, k.points p from pz_task_done x join pz_task k on k.id = x.task_id where x.user_id = '$uid' and x.status = 'ok'");
-			$all = array_merge($a, $b);
+			$a = self::rows("select 'meet' t, m.id, m.title, m.title_ru, m.date d, coalesce(m.points, $d) p from pz_checkin c join pz_meeting m on m.id = c.meeting_id where c.user_id = '$uid'");
+			$b = self::rows("select 'task' t, k.id, k.title, k.title_ru, date(coalesce(x.ok_at, x.at)) d, k.points p from pz_task_done x join pz_task k on k.id = x.task_id where x.user_id = '$uid' and x.status = 'ok'");
+			$c = self::rows("select 'day' t, 0 id, concat(count(*), '') title, '' title_ru, d.day d, sum(d.points) p from pz_daily_done d where d.user_id = '$uid' group by d.day");
+			$all = array_merge($a, $b, $c);
 			usort($all, function ($x, $y) { return strcmp($y['d'], $x['d']) ?: ($y['t'] === 'task') - ($x['t'] === 'task'); });
 			return $all;
 		}
@@ -143,6 +215,7 @@
 			self::ensure(); $d = self::pts_meet(); $o = [];
 			foreach (self::rows("select c.user_id u, sum(coalesce(m.points, $d)) p from pz_checkin c join pz_meeting m on m.id = c.meeting_id group by c.user_id") as $r) $o[$r['u']] = (int)$r['p'];
 			foreach (self::rows("select x.user_id u, sum(k.points) p from pz_task_done x join pz_task k on k.id = x.task_id where x.status = 'ok' group by x.user_id") as $r) $o[$r['u']] = (int)@$o[$r['u']] + (int)$r['p'];
+			foreach (self::rows("select user_id u, sum(points) p from pz_daily_done group by user_id") as $r) $o[$r['u']] = (int)@$o[$r['u']] + (int)$r['p'];
 			return $o;
 		}
 		// Келесі бонус: қанша балл және неше пайыз қалды
@@ -160,6 +233,12 @@
 			return self::rows("select k.*, x.status, x.note from pz_task k left join pz_task_done x on x.task_id = k.id and x.user_id = '$uid'
 				where (k.target = 'all' or exists (select 1 from pz_task_user tu where tu.task_id = k.id and tu.user_id = '$uid'))
 				and (k.closed = 0 or x.status = 'ok') order by (x.status = 'ok'), k.deadline is null, k.deadline, k.id desc");
+		}
+		// Бүгінгі күнделікті тапсырмалар (мерзімі келгендері) және резидент белгілегені
+		public static function daily_for($uid, $day = null) {
+			self::ensure(); $uid = (int)$uid; $day = $day ?: self::today();
+			return self::rows("select k.*, (d.daily_id is not null) done from pz_daily k left join pz_daily_done d on d.daily_id = k.id and d.user_id = '$uid' and d.day = '$day'
+				where k.active = 1 and (k.date_from is null or k.date_from <= '$day') and (k.date_to is null or k.date_to >= '$day') order by k.sort, k.id");
 		}
 		public static function task_wait() { self::ensure(); return self::n("select count(*) from pz_task_done where status = 'wait'"); }
 

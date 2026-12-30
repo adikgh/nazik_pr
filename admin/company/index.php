@@ -28,7 +28,7 @@
 <?php include "../block/header.php"; ?>
 <div class="pa">
 	<h1 class="pa_h">Баптаулар</h1>
-	<div class="pa_tabs"><a class="on" href="/admin/company/">Сайт</a><a href="/admin/persona/settings.php">Клуб</a><a href="/admin/persona/pages.php">Беттер</a><a href="/admin/persona/menu.php">Мәзір</a></div>
+	<div class="pa_tabs"><a class="on" href="/admin/company/">Сайт</a><a href="/admin/persona/settings.php">Клуб</a><a href="/admin/persona/pages.php">Беттер</a><a href="/admin/persona/menu.php">Мәзір</a><a href="/admin/persona/drive.php">Google Drive</a><a href="/admin/persona/translate.php">Аудармалар</a></div>
 	<?php if ($flash): ?><div class="pa_flash"><?=e($flash)?></div><?php endif ?>
 	<form method="post" class="pa_card pa_form">
 		<?php foreach ($F as $k => $v): ?>

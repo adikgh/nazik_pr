@@ -6,3 +6,5 @@
 /logs/*
 !/logs/.htaccess
 assets/uploads/persona/sp/
+a/img/
+assets/uploads/users/u[0-9]*

@@ -6,6 +6,7 @@
 		public static $lang = 'kz';
 		private static $D = null;
 		private static $ix = 1;
+		private static $miss = [];
 
 		public static function init() {
 			$ok = ['kz', 'ru', 'en'];
@@ -32,6 +33,13 @@
 			$w = []; foreach ($raw['words'] as $r) $w[$r[0]] = $r[$i];
 			uksort($w, function ($a, $b) { return mb_strlen($b) - mb_strlen($a); });
 			$D['words'] = $w;
+			// Куратор админде өзі толтыратын аудармалар (мазмұн: курс атауы, бизнес сипаттамасы т.б.)
+			$D['db'] = [];
+			if (class_exists('db') && db::$connect) {
+				$q = @mysqli_query(db::$connect, "select kz, ru, en from nz_tr where skip = 0");
+				if ($q) while ($r = mysqli_fetch_assoc($q)) { $v = $i == 1 ? $r['ru'] : $r['en']; if (trim((string)$v) !== '') $D['db'][$r['kz']] = $v; }
+				elseif (mysqli_errno(db::$connect) == 1146) @mysqli_query(db::$connect, "create table if not exists nz_tr (id int not null auto_increment primary key, kz varchar(500) not null, ru text, en text, skip tinyint(1) not null default 0, url varchar(255) not null default '', seen datetime default current_timestamp, unique key (kz(250))) engine=InnoDB default charset=utf8mb4");
+			}
 			$D['wre'] = $w ? '~(?<![\p{L}\p{M}])('.implode('|', array_map(function ($k) { return preg_quote($k, '~'); }, array_keys($w))).')(?![\p{L}\p{M}])~u' : null;
 			return self::$D = $D;
 		}
@@ -42,6 +50,7 @@
 			$D = self::dict();
 			$k = trim(preg_replace('~\s+~u', ' ', $s));
 			if (isset($D['exact'][$k])) return self::keep($s, $D['exact'][$k]);
+			if (isset($D['db'][$k])) return self::keep($s, $D['db'][$k]);
 			foreach ($D['re'] as $r) if (preg_match($r[0], $k)) return self::keep($s, self::words(preg_replace($r[0], $r[1], $k)));
 			if (preg_match('~^([←→↑↓✓·]\s*)(.+)$~u', $k, $m) && ($n = self::t($m[2])) !== $m[2]) return self::keep($s, $m[1].$n);
 			// « · » арқылы бөлінген бөліктер
@@ -52,7 +61,17 @@
 			}
 			if (substr($k, -1) === ':' && isset($D['exact'][rtrim($k, ': ')])) return self::keep($s, $D['exact'][rtrim($k, ': ')].':');
 			$n = self::words($k); if ($n !== $k) return self::keep($s, $n);
+			// Аудармасы жоқ қазақша мәтін: админдегі «Аудармалар» тізіміне түседі
+			if (count(self::$miss) < 60 && mb_strlen($k) >= 3 && mb_strlen($k) <= 500 && preg_match('~[ӘәІіҢңҒғҮүҰұҚқӨөҺһ]~u', $k) && strpos($k, ' · ') === false) self::$miss[$k] = 1;
 			return $s;
+		}
+		private static function save_miss() {
+			if (!self::$miss || !class_exists('db') || !db::$connect) return;
+			if (preg_match('~^/(admin)/~', (string)@$_SERVER['REQUEST_URI'])) { self::$miss = []; return; } // админ беттері емес, резидент көретін мәтін ғана
+			$u = mysqli_real_escape_string(db::$connect, mb_substr(strtok((string)$_SERVER['REQUEST_URI'], '?'), 0, 255));
+			$v = []; foreach (array_keys(self::$miss) as $k) $v[] = "('".mysqli_real_escape_string(db::$connect, $k)."', '$u')";
+			@mysqli_query(db::$connect, "insert ignore into nz_tr (kz, url) values ".implode(',', $v));
+			self::$miss = [];
 		}
 		private static function words($k) {
 			$D = self::dict(); if (!$D['wre']) return $k;
@@ -88,8 +107,12 @@
 			if (self::$lang === 'kz') return preg_replace('~<head>~i', '<head>'.nz_js_head(), $html, 1);
 			if (stripos($html, '<') === false) return self::t($html);
 			$parts = preg_split('~(<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<[^>]+>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+			$raw = false; // <!--nzraw--> ... <!--/nzraw--> арасы аударылмайды (мысалы, «Аудармалар» бетіндегі түпнұсқа мәтін)
 			foreach ($parts as $i => &$p) {
 				if ($p === '') continue;
+				if ($p === '<!--nzraw-->') { $raw = true; continue; }
+				if ($p === '<!--/nzraw-->') { $raw = false; continue; }
+				if ($raw) continue;
 				if ($p[0] === '<') {
 					if (preg_match('~^<(script|style)~i', $p)) continue;
 					$attr = function ($tag) { return preg_replace_callback('~\s(placeholder|title|aria-label|data-confirm|data-yes|alt|data-title|data-txt)="([^"]*)"~u', function ($m) {
@@ -104,6 +127,7 @@
 			}
 			unset($p);
 			$out = implode('', $parts);
+			self::save_miss();
 			// JS-ке арналған сөздік (nzt)
 			$hl = self::$lang === 'ru' ? 'ru' : 'en';
 			$out = preg_replace('~<html lang="[^"]*"~i', '<html lang="'.$hl.'"', $out, 1);

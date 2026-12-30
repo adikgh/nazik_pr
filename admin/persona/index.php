@@ -44,7 +44,7 @@
 		<?php foreach ($list as $m): $st = $m['date'] == $t ? 'бүгін' : ($m['date'] < $t ? '' : pz::when($m['date'])); ?>
 			<a class="pa_row_a <?=($m['date'] < $t ? 'past' : '')?>" href="meeting.php?id=<?=(int)$m['id']?>" style="<?=($m['date'] < $t ? 'opacity:.7' : '')?>">
 				<div class="pa_u"><span class="pz_av" style="width:46px;height:46px;border-radius:12px;flex-direction:column;font-size:15px;line-height:1"><?=(int)date('j', strtotime($m['date']))?><small style="font-size:9px;font-weight:400"><?=e(mb_substr(pz::MON[(int)date('n', strtotime($m['date'])) - 1], 0, 3))?></small></span>
-					<span><b><?=e($m['title'])?></b><?=($m['date'] == $t ? ' <em class="pa_star">бүгін</em>' : '')?><small><?=e(pz::wd($m['date']))?><?=($m['time'] !== '' ? ' · '.e($m['time']) : '')?> · <?=e(pz::KIND[$m['kind']] ?? '')?><?=($m['speaker'] ? ' · '.e($m['speaker']) : '')?></small></span></div>
+					<span><b><?=e($m['title'])?></b><?=($m['date'] == $t ? ' <em class="pa_star">бүгін</em>' : '')?><small><?=e(pz::wd($m['date']))?><?=(trim((string)$m['time']) !== '' ? ' · '.e($m['time']) : '')?> · <?=e(pz::KIND[$m['kind']] ?? '')?><?=($m['speaker'] ? ' · '.e($m['speaker']) : '')?></small></span></div>
 				<div class="pa_row_m"><span>Барады <b><?=$m['rs']?></b></span><span>Келді <b><?=$m['ch']?></b></span><span>Фото <b><?=$m['ph']?></b></span><span>Код <b><?=e($m['code'])?></b></span></div>
 			</a>
 		<?php endforeach ?>

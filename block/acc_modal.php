@@ -6,7 +6,7 @@
 		<label class="acc_ph">
 			<span class="acc_av" id="accAv" <?=(!empty($user['img'])?'style="background-image:url(/assets/uploads/users/'.e($user['img']).')"':'')?>><?php if (empty($user['img'])): ?><i class="fal fa-camera"></i><?php endif ?></span>
 			<span>Фотоны ауыстыру</span>
-			<input type="file" name="img" accept=".jpg,.jpeg,.png,.webp" hidden>
+			<input type="file" name="img" accept="image/jpeg,image/png,image/webp" data-shrink="1200" hidden>
 		</label>
 		<label class="acc_f">Есіміңіз<input name="name" value="<?=e($user['name'])?>" required maxlength="60"></label>
 		<label class="acc_f">Тегіңіз<input name="surname" value="<?=e($user['surname'])?>" maxlength="60"></label>

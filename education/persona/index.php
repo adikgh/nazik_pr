@@ -13,7 +13,7 @@
 
 	// Айдың нүктелері
 	$mon = substr($t, 0, 7);
-	$month = pz::rows("select m.id, m.date, m.title, (select 1 from pz_checkin c where c.meeting_id = m.id and c.user_id = '$uid') att
+	$month = pz::rows("select m.id, m.date, m.title, m.title_ru, (select 1 from pz_checkin c where c.meeting_id = m.id and c.user_id = '$uid') att
 		from pz_meeting m where date_format(m.date, '%Y-%m') = '$mon' order by m.date");
 	$m_past = 0; $m_came = 0;
 	foreach ($month as $m) { if ($m['date'] < $t || $m['att']) $m_past++; if ($m['att']) $m_came++; } // бүгінгісі тіркелсе ғана есептеледі
@@ -56,7 +56,7 @@
 				<span class="pz_tag"><?=e(pz::KIND[$next['kind']] ?? '')?> · <?=pz::when($next['date'])?></span>
 				<h2><?=e($next['title'])?></h2>
 				<div class="pz_sub">
-					<?php if ($next['time'] !== ''): ?><i class="fal fa-clock"></i> <?=e($next['time'])?><?php endif ?><?php if ($next['place']): ?><?=($next['time'] !== '' ? ' · ' : '')?><i class="fal fa-map-marker-alt"></i> <?=e($next['place'])?><?php endif ?>
+					<?php if (trim((string)$next['time']) !== ''): ?><i class="fal fa-clock"></i> <?=e($next['time'])?><?php endif ?><?php if ($next['place']): ?><?=(trim((string)$next['time']) !== '' ? ' · ' : '')?><i class="fal fa-map-marker-alt"></i> <?=e($next['place'])?><?php endif ?>
 				</div>
 				<?=pz::speaker($next, 'pz_spk_s')?>
 				<?php if (trim((string)@$next['about']) !== ''): ?><p class="pz_p pz_next_ab"><?=nl2br(e($next['about']))?></p><?php endif ?>
@@ -78,6 +78,8 @@
 	<?php else: ?>
 		<div class="pz_card pz_empty">Келесі кездесу жақында жарияланады</div>
 	<?php endif ?>
+
+	<?php include "daily.php"; ?>
 
 	<div class="pz_card">
 		<span class="pz_k">Осы айдың кездесулері</span>

@@ -10,6 +10,19 @@
 		var b = $(this); post({ a: 'rsvp', id: b.data('rsvp'), v: b.attr('data-v') }, function () { location.reload(); });
 	});
 
+	// Күнделікті тапсырма: белгі бірден сақталады
+	$(document).on('change', '[data-daily]', function () {
+		var c = $(this), on = c.prop('checked'), row = c.closest('.pz_dly'), box = c.closest('.pz_daily');
+		row.toggleClass('on', on);
+		var upd = function () { var all = box.find('[data-daily]').length, n = box.find('[data-daily]:checked').length; box.find('[data-daily-n]').text(n); box.find('[data-daily-bar]').css('width', Math.round(n / all * 100) + '%'); };
+		upd(); c.prop('disabled', true);
+		$.post(URL, { a: 'daily', id: c.data('daily'), v: on ? 1 : 0 }, function (r) {
+			c.prop('disabled', false);
+			if (r && r.ok) { toast(r.msg); if (r.pts !== undefined) $('[data-pts]').text(r.pts); }
+			else { c.prop('checked', !on); row.toggleClass('on', !on); upd(); toast(r && r.msg ? r.msg : nzt('Қате')); }
+		}, 'json').fail(function () { c.prop('disabled', false).prop('checked', !on); row.toggleClass('on', !on); upd(); toast(nzt('Байланыс қатесі')); });
+	});
+
 	// Тапсырма: «Орындадым» → қысқа түсініктеме (міндетті емес) → жіберу
 	$(document).on('click', '[data-task]', function () {
 		var b = $(this), box = b.closest('.pz_task'), f = box.find('.pz_task_f');

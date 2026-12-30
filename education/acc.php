@@ -12,12 +12,9 @@
 		if ($pass !== '' && strlen($pass) < 8) $out(false, 'Құпия сөз кемі 8 таңба болсын');
 		$set = "name = '".db::esc($name)."', surname = '".db::esc($surname)."'";
 		if (!empty($_FILES['img']['tmp_name']) && is_uploaded_file($_FILES['img']['tmp_name'])) {
-			$info = @getimagesize($_FILES['img']['tmp_name']);
-			$ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-			if (!$info || !isset($ext[$info['mime']])) $out(false, 'Тек JPG, PNG немесе WEBP сурет');
-			if ($_FILES['img']['size'] > 8 * 1024 * 1024) $out(false, 'Сурет 8 МБ-тан аспасын');
-			$fn = 'u'.$uid.'-'.date('YmdHis').'-'.bin2hex(random_bytes(3)).'.'.$ext[$info['mime']];
-			if (!move_uploaded_file($_FILES['img']['tmp_name'], __DIR__.'/../assets/uploads/users/'.$fn)) $out(false, 'Суретті сақтау мүмкін болмады');
+			require_once __DIR__.'/../config/persona.php';
+			$fn = pz::save_upload($_FILES['img']['tmp_name'], __DIR__.'/../assets/uploads/users', 'u'.$uid, 800);
+			if (!$fn) $out(false, 'Тек JPG, PNG немесе WEBP сурет, 12 МБ-қа дейін');
 			$set .= ", img = '$fn'";
 		}
 		if ($pass !== '') $set .= ", password = '".db::esc(fun::pass_hash($pass))."'";
