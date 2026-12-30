@@ -93,7 +93,7 @@
 				<div class="cb_list">
 					<?php foreach ($active as $a): ?>
 						<div class="cb_c">
-							<a class="cb_cv" href="/education/course/?id=<?=$a['c']['id']?>" style="background-image:url('/assets/uploads/cours/<?=e($a['c']['img'])?>')">
+							<a class="cb_cv <?=(trim((string)$a['c']['img']) === '' ? 'cb_cv_n' : '')?>" href="/education/course/?id=<?=$a['c']['id']?>" <?=(trim((string)$a['c']['img']) !== '' ? 'style="background-image:url(\'/assets/uploads/cours/'.e($a['c']['img']).'\')"' : '')?>>
 								<span><?=e(fun::category_name($a['c']['category_id'], $lang))?></span>
 							</a>
 							<div class="cb_cb">
@@ -127,8 +127,9 @@
 			<?php endif ?>
 
 			<!-- ұсыныстар және көмек -->
-			<div class="cb_two">
-				<div>
+			<?php $has_rec = mysqli_num_rows($rec) > 0; ?>
+			<div class="cb_two <?=($has_rec ? '' : 'cb_two_1')?>">
+				<?php if ($has_rec): ?><div>
 					<?php if (mysqli_num_rows($rec)): ?>
 						<div class="cb_h"><h2>Сізге ұсынамыз</h2></div>
 						<div class="cb_rec">
@@ -141,7 +142,7 @@
 							<?php endwhile ?>
 						</div>
 					<?php endif ?>
-				</div>
+				</div><?php endif ?>
 				<div>
 					<div class="cb_h"><h2>Көмек керек пе?</h2></div>
 					<div class="cb_help">

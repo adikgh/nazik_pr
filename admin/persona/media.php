@@ -27,12 +27,12 @@
 		<button class="pa_btn">Қосу</button>
 	</form>
 	<div class="pa_card">
-		<table class="pa_t">
+		<table class="pa_t pa_t_med">
 			<tr><th>Материал</th><th>Резидент</th><th>Қолдау</th><th></th></tr>
 			<?php foreach ($list as $m): ?>
 				<tr><td><b><?=e($m['title'])?></b><small><?=e(pz::MEDIA[$m['kind']] ?? $m['kind'])?> · <a href="<?=e(pz::safe_url($m['url']))?>" target="_blank" rel="noopener">ашу</a></small></td>
 					<td><?=($m['name'] ? pz::name($m) : '—')?></td><td><?=$m['sup']?></td>
-					<td class="r"><form method="post" onsubmit="return confirm('Өшіру керек пе?')"><input type="hidden" name="a" value="del"><input type="hidden" name="id" value="<?=(int)$m['id']?>"><button class="pa_del">Өшіру</button></form></td></tr>
+					<td class="r"><form method="post" data-confirm="Материал өшірілсін бе?" data-yes="Өшіру"><input type="hidden" name="a" value="del"><input type="hidden" name="id" value="<?=(int)$m['id']?>"><button class="pa_del">Өшіру</button></form></td></tr>
 			<?php endforeach ?>
 		</table>
 		<?php if (!count($list)): ?><p class="pa_mut">Әзірге материал жоқ</p><?php endif ?>

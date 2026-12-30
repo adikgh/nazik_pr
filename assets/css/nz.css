@@ -179,3 +179,7 @@ body.nz_res .ls_pn a, body.nz_res .ls_pn { color: var(--nz-gold) !important; }
 .nz_bdg { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--nz-bad, #A33A3A); color: #fff; font: 600 11px/1 var(--nz-sans); font-style: normal; vertical-align: 1px; }
 .nz_tab a { position: relative; }
 .nz_tab .nz_bdg { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; }
+/* Резидент беттерінің төменгі жолағы қараңғы тақырыпта */
+body.nz_res .footer { background: var(--nz-bg); color: var(--nz-muted); border-top: 1px solid var(--nz-line); margin-top: 0; }
+body.nz_res .footer a { color: var(--nz-muted); }
+body.nz_res .footer, body.nz_res .footer * { color: var(--nz-muted) !important; border-color: var(--nz-line) !important; }

@@ -62,3 +62,6 @@
 	.ap_ac{grid-column:auto}
 	.ap_b1{flex:none;padding:0 16px}
 }
+/* Nazik: «Курс қосу» батырмасы басқа беттердегідей бордо түсте */
+body.nz_cur .ap_add { background: var(--nz-gold); border-radius: 10px; height: 42px; font-weight: 500; }
+body.nz_cur .ap_add:hover { opacity: .9; }

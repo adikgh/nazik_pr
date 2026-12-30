@@ -266,3 +266,12 @@ details.pa_card > summary { cursor: pointer; }
 .pa_tr_r .pa_chk { margin: 0; white-space: nowrap; }
 .pa_tr .pa_ru { margin-top: 12px; }
 @media (max-width: 640px) { .pa_tr_r { grid-template-columns: 1fr auto; } .pa_tr_kz { grid-column: 1 / -1; } }
+/* Мобильде: аватарсыз қатарлардың (тапсырмалар) көрсеткіштері шегініссіз */
+@media (max-width: 640px) {
+	.pa_row_a > div:first-child:not(.pa_u) ~ .pa_row_m { padding-left: 0; }
+	.pa_t_med tr:first-child { display: none; }
+	.pa_t_med tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--nz-line); }
+	.pa_t_med td { padding: 0 !important; border: 0 !important; }
+	.pa_t_med td:nth-child(2), .pa_t_med td:nth-child(3) { grid-column: 1; font-size: 13px; color: var(--nz-muted); }
+	.pa_t_med td.r { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+}

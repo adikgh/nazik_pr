@@ -96,3 +96,9 @@
 	.cb_h h2{font-size:26px}
 	.cb_two{grid-template-columns:1.3fr 1fr}
 }
+/* Мұқабасы жоқ курс, бос санат, көмек блогы бір бағанда */
+.cb_cv span:empty{display:none}
+.cb_cv_n{display:grid;place-items:center;background:var(--nz-surf2,#f3eeea)}
+.cb_cv_n::after{content:"\f19d";font-family:"Font Awesome 5 Pro";font-weight:300;font-size:34px;color:var(--nz-gold,#a78356);opacity:.7}
+@media(min-width:900px){.cb_two.cb_two_1{grid-template-columns:minmax(0,560px)}}
+.uitemci_ckt_n .uitemci_cktl{width:100%;padding-right:0}

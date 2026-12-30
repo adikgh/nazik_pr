@@ -107,9 +107,9 @@
 	
 				<div class="uitemc_l">
 					<div class="uitemci_ck">
-						<div class="uitemci_ckt">
+						<div class="uitemci_ckt <?=(trim((string)$cours_d['img']) === '' ? 'uitemci_ckt_n' : '')?>">
 							<div class="uitemci_cktl"><h1 class="uitemci_h"><?=$cours_d['name_'.$lang]?></h1></div>
-							<div class="uitemci_cktr"><div class="lazy_img" data-src="/assets/uploads/course/<?=$cours_d['img']?>"></div></div>
+							<?php if (trim((string)$cours_d['img']) !== ''): ?><div class="uitemci_cktr"><div class="lazy_img" data-src="/assets/uploads/course/<?=$cours_d['img']?>"></div></div><?php endif ?>
 						</div>
 	
 						<div class="uitemci_ckb">

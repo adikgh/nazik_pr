@@ -36,7 +36,6 @@
 
 			<div class="ap_head">
 				<div>
-					<div class="ap_k">Куратор панелі</div>
 					<h1>Курстар</h1>
 					<p><?=count($items)?> курс · <?=$k_students?> резидент</p>
 				</div>
